@@ -1,5 +1,9 @@
 # Furniture Sourcing Agents
 
+**[Open Factory Desk, the interactive demo →](https://krmiddlebrook.github.io/furniture-sourcing-agents/)**
+
+Open the side-table case, inspect the two factory leads, and download the bilingual RFQ. Under **Quote comparison**, pick a supplier and save your decision with the price, lead time and evidence. The public demo opens in a browser without an account, API key or model download.
+
 A retailer wants 100 solid-oak side tables delivered to San Diego for $60 each. They have a reference image, dimensions and a finish in mind. Which factory is worth asking for a quote, and what would the retailer actually pay when the tables arrive?
 
 I built this independent Python prototype to explore one part of Everful’s work helping small retailers buy directly from factories. It reads the buyer’s brief, finds evidence for each factory match, drafts a request for quotation (RFQ) in English and Simplified Chinese, and compares the replies. The example uses real supplier pages and simulated replies. Factory ownership, production capability and prices still need direct confirmation. [Background on Everful](https://www.squarepeg.vc/portfolio/everful)
@@ -23,7 +27,9 @@ Set up and run https://github.com/krmiddlebrook/furniture-sourcing-agents on my 
    python3 source.py source examples/brief.json --out runs/agent-demo/sourcing
    python3 source.py compare runs/agent-demo/sourcing examples/replies.json --out runs/agent-demo/comparison
    If runs/agent-demo already exists, use a fresh folder name in both commands.
-5. Show me the test result, which factories qualified and why, and the simulated
+5. Start python3 studio.py in a background terminal and give me its local URL.
+   I can adapt the brief, run the agents and compare my own supplier replies there.
+6. Show me the test result, which factories qualified and why, and the simulated
    landed price per table. Link me to the two generated reports and a bilingual RFQ.
    Give me the commands to run it again. If setup is blocked, tell me which step
    failed and include the actual error.
@@ -45,6 +51,10 @@ The buyer wants a 450 × 450 × 500 mm side table with a clear matte lacquer fin
 The sample and its shipping are separate from the production order. Both simulated offers meet the buyer’s target. An order with missing duties, an ambiguous delivery price or a minimum above 100 pieces would need clarification. The next field test would measure time from the buyer’s brief to the first complete **supplier** reply. The local demo measures only the software’s part of that process.
 
 ## Run it locally
+
+For the visual interface, run `python3 studio.py` from the repository root and open the printed loopback URL. The example is available immediately. Once Ollama is ready, choose **Adapt this brief → Find factories locally**. Your finished case gets a bookmarkable URL and a folder under `runs/studio/`. Use **Quote comparison** to paste supplier replies and reopen the saved comparison later.
+
+To bring a brief from the public demo, download the brief JSON and its reference image together. In the local interface, choose **Adapt this brief → Use a saved brief**, then select the JSON and image. The public site serves the bundled case. Edits and downloads stay in the browser. Live agent runs use your local machine.
 
 Use Python 3.10 or newer and [Ollama](https://ollama.com/). The Python code uses the standard library. With Ollama running locally, these commands reproduce the example from the repository root.
 
