@@ -4,6 +4,31 @@ A retailer wants 100 solid-oak side tables delivered to San Diego for $60 each. 
 
 I built this independent Python prototype to explore one part of Everful’s work helping small retailers buy directly from factories. It reads the buyer’s brief, finds evidence for each factory match, drafts a request for quotation (RFQ) in English and Simplified Chinese, and compares the replies. The example uses real supplier pages and simulated replies. Factory ownership, production capability and prices still need direct confirmation. [Background on Everful](https://www.squarepeg.vc/portfolio/everful)
 
+## Set up with a coding agent
+
+Paste this whole block into Codex, Claude Code, Cursor, Antigravity, or another coding agent with a local terminal. The demo uses the bundled supplier catalog and simulated replies. It runs without API keys.
+
+```text
+Set up and run https://github.com/krmiddlebrook/furniture-sourcing-agents on my computer.
+
+1. Check for Git and Python 3.10 or newer. Install missing tools using the supported
+   method for my OS. Use the Python command that works here (python3, python, or py -3).
+2. If this workspace already contains the repo, use that checkout. Otherwise clone it
+   into a new folder. From the repository root, run the standard-library tests:
+   python3 -m unittest discover -s tests -v
+3. Check for Ollama. If needed, install it from https://ollama.com/download for my OS.
+   Start the local service if it is stopped and wait until "ollama list" succeeds.
+   If qwen3.5:4b is missing, run "ollama pull qwen3.5:4b" and wait for it to finish.
+4. Run the demo with the bundled inputs:
+   python3 source.py source examples/brief.json --out runs/agent-demo/sourcing
+   python3 source.py compare runs/agent-demo/sourcing examples/replies.json --out runs/agent-demo/comparison
+   If runs/agent-demo already exists, use a fresh folder name in both commands.
+5. Show me the test result, which factories qualified and why, and the simulated
+   landed price per table. Link me to the two generated reports and a bilingual RFQ.
+   Give me the commands to run it again. If setup is blocked, tell me which step
+   failed and include the actual error.
+```
+
 ## Follow one order
 
 The buyer wants a 450 × 450 × 500 mm side table with a clear matte lacquer finish. The $60 target stays in the buyer’s dossier. Each supplier gets the same specifications and a request for its own price. [Reference image](examples/reference.png) · [Buyer brief](examples/brief.json)
