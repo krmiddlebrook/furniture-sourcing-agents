@@ -7,10 +7,10 @@ Can this team find the right factory, withhold a misleading match, and get the b
 From the repository root:
 
 ```sh
-python3 -m evals --report runs/evals/replay.json
+python3 ci.py
 ```
 
-This command runs offline with the standard library. The same check runs on GitHub pushes and pull requests. Each failure names the case, responsible stage, expected result and observed result. One missed critical outcome fails the run. GitHub saves the JSON report as a workflow artifact.
+Run this before pushing a change. It runs the unit tests first, then the frozen outcome evals, and exits nonzero if either stage fails. Each failed eval names the case, responsible stage, expected result and observed result. The latest eval report is saved locally at `runs/evals/replay.json`.
 
 | Frozen task | Outcome that must survive a change |
 | --- | --- |
@@ -63,7 +63,7 @@ python3 -m evals.variants --a origin/main --b WORKTREE --repeats 3 --labels runs
 
 The initial calibration floor is six distinct labeled packets with at least two accepted and two rejected. It requires zero false passes and at least 80% agreement. The report lists each disagreement, false passes and false rejections separately. These starter thresholds express the cost of falsely recommending a factory. Six examples give limited statistical confidence.
 
-The paired command recalibrates the exact judge before using its verdicts for promotion. **PASS (exit 0)** requires at least three paired trials and a candidate passing every objective and calibrated semantic check. **FAIL (exit 1)** means the candidate failed a critical check or the command failed to execute. **HOLD (exit 2)** means the promotion evidence is insufficient, including missing calibration. The command reports eligibility. It never merges code or publishes a release. The automatic GitHub check runs the offline objective gate; private human labels stay on your machine.
+The paired command recalibrates the exact judge before using its verdicts for promotion. **PASS (exit 0)** requires at least three paired trials and a candidate passing every objective and calibrated semantic check. **FAIL (exit 1)** means the candidate failed a critical check or the command failed to execute. **HOLD (exit 2)** means the promotion evidence is insufficient, including missing calibration. The command reports eligibility. It never merges code or publishes a release. The local CI command runs the objective gate. Human labels and paired-run reports stay on your machine.
 
 ## History, holdouts and incident audits
 

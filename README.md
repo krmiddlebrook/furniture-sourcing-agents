@@ -18,8 +18,8 @@ Set up and run https://github.com/krmiddlebrook/furniture-sourcing-agents on my 
 1. Check for Git and Python 3.10 or newer. Install missing tools using the supported
    method for my OS. Use the Python command that works here (python3, python, or py -3).
 2. If this workspace already contains the repo, use that checkout. Otherwise clone it
-   into a new folder. From the repository root, run the standard-library tests:
-   python3 -m unittest discover -s tests -v
+   into a new folder. From the repository root, run the local CI checks:
+   python3 ci.py
 3. Check for Ollama. If needed, install it from https://ollama.com/download for my OS.
    Start the local service if it is stopped and wait until "ollama list" succeeds.
    If qwen3.5:4b is missing, run "ollama pull qwen3.5:4b" and wait for it to finish.
@@ -67,12 +67,12 @@ python3 source.py compare runs/first-case examples/replies.json --out runs/first
 If the Ollama service is stopped, run `ollama serve` in another terminal. After the model download, the example runs offline. Each command prints the path to its report. Choose a fresh output directory for a second run, or omit `--out` for a timestamped directory. To run the tests without downloading a model:
 
 ```sh
-python3 -m unittest discover -s tests -v
+python3 ci.py
 ```
 
 ## Evaluate an agent change
 
-Run `python3 -m evals` to check which factories the agents select and reject, what evidence they cite, and whether the quotes are usable. The agent searches a fixed local corpus. CI runs the same objective checks without a search key or model download. Paired local runs compare two revisions with the same inputs and a separate judge. Promotion requires human calibration. [Eval commands, golden cases and gate criteria](evals/README.md)
+Run `python3 ci.py` before pushing to check which factories the agents select and reject, what evidence they cite, and whether the quotes are usable. The agent searches a fixed local corpus. The gate runs entirely on your machine without a search key or model download. Paired local runs compare two revisions with the same inputs and a separate judge. Promotion requires human calibration. [Eval commands, golden cases and gate criteria](evals/README.md)
 
 ## What the agents decide
 
