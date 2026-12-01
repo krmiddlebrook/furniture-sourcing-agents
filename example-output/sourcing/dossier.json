@@ -1,0 +1,232 @@
+{
+  "version": 1,
+  "kind": "sourcing-case",
+  "created": "2026-12-01T05:36:52.159092+00:00",
+  "brief": {
+    "reference": "reference.png",
+    "item": "side table",
+    "dimensions": "450 W x 450 D x 500 H mm",
+    "material": "solid oak",
+    "finish": "clear matte lacquer",
+    "quantity": 100,
+    "target_landed_cost": 60,
+    "currency": "USD",
+    "destination": "San Diego, CA 92101"
+  },
+  "reference_sha256": "bdb68bdc4307acef4ec83b0ec015882cea6a2d09db739b39521566d09779d3bc",
+  "visual": {
+    "product": "side table",
+    "appearance": "A rectangular tabletop with four straight legs connected by a central support structure",
+    "product_zh": "边桌",
+    "appearance_zh": "带有中央支撑结构的四个直腿连接的矩形桌面",
+    "finish_zh": "透明哑光漆面",
+    "material_zh": "实木橡木"
+  },
+  "discovery": "local catalog",
+  "matches": [
+    {
+      "id": "jlc",
+      "name": "JL&C Furniture",
+      "status": "manufacturer lead",
+      "evidence": {
+        "maker": {
+          "excerpt": "manufactured in-house with no subcontracting at any production stage",
+          "url": "https://jlc-f.com/fr/produits/custom-solid-oak-side-table/",
+          "observed": "2026-12-01"
+        },
+        "product": {
+          "excerpt": "Custom Solid Oak Side Table & End Table",
+          "url": "https://jlc-f.com/fr/produits/custom-solid-oak-side-table/",
+          "observed": "2026-12-01"
+        },
+        "intermediary": null,
+        "location": {
+          "excerpt": "Factory-direct from Shanghai",
+          "url": "https://jlc-f.com/fr/produits/custom-solid-oak-side-table/",
+          "observed": "2026-12-01"
+        }
+      },
+      "sources": [
+        "https://jlc-f.com/fr/produits/custom-solid-oak-side-table/",
+        "https://jlc-f.com/fr/produits/custom-solid-oak-side-table/",
+        "https://jlc-f.com/fr/produits/custom-solid-oak-side-table/",
+        "https://jlc-f.com/fr/produits/custom-solid-oak-side-table/"
+      ],
+      "uncertainties": [
+        "Ask the supplier to confirm the requested finish (clear matte lacquer)."
+      ],
+      "contact": "https://jlc-f.com/fr/produits/custom-solid-oak-side-table/"
+    },
+    {
+      "id": "licheng",
+      "name": "Fuzhou Licheng Industrial Co., Ltd.",
+      "status": "manufacturer lead",
+      "evidence": {
+        "maker": {
+          "excerpt": "As a premier side table manufacturer with over 28 years of industry experience",
+          "url": "https://www.licheng-china.com/wholesale-end-side-tables-manufacturer.html",
+          "observed": "2026-12-01"
+        },
+        "product": {
+          "excerpt": "Natural Wood Side Table Flat-Pack Export Model NO.：LC25032",
+          "url": "https://www.licheng-china.com/wholesale-end-side-tables-manufacturer.html",
+          "observed": "2026-12-01"
+        },
+        "intermediary": null,
+        "location": {
+          "excerpt": "Fuzhou, Fujian, China",
+          "url": "https://www.licheng-china.com/wholesale-end-side-tables-manufacturer.html",
+          "observed": "2026-12-01"
+        }
+      },
+      "sources": [
+        "https://www.licheng-china.com/wholesale-end-side-tables-manufacturer.html",
+        "https://www.licheng-china.com/wholesale-end-side-tables-manufacturer.html",
+        "https://www.licheng-china.com/wholesale-end-side-tables-manufacturer.html"
+      ],
+      "uncertainties": [
+        "Ask the supplier to confirm the requested material (solid oak).",
+        "Ask the supplier to confirm the requested finish (clear matte lacquer)."
+      ],
+      "contact": "sales@licheng-china.com"
+    },
+    {
+      "id": "e-reaching",
+      "name": "Foshan E-Reaching Trading Co., Ltd.",
+      "status": "intermediary",
+      "evidence": {
+        "maker": null,
+        "product": null,
+        "intermediary": {
+          "excerpt": "China-based furniture sourcing and procurement partner for hotel furniture, custom furniture, cinema seating, lighting and building materials.",
+          "url": "https://e-reaching.com/",
+          "observed": "2026-12-01"
+        },
+        "location": null
+      },
+      "sources": [
+        "https://e-reaching.com/",
+        "https://e-reaching.com/"
+      ],
+      "uncertainties": [
+        "Ask the supplier to confirm the requested material (solid oak).",
+        "Ask the supplier to confirm the requested finish (clear matte lacquer)."
+      ],
+      "contact": "https://e-reaching.com/"
+    }
+  ],
+  "source_documents": [
+    {
+      "id": "jlc",
+      "name": "JL&C Furniture",
+      "contact": "https://jlc-f.com/fr/produits/custom-solid-oak-side-table/",
+      "sources": [
+        {
+          "url": "https://jlc-f.com/fr/produits/custom-solid-oak-side-table/",
+          "observed": "2026-12-01",
+          "text": "manufactured in-house with no subcontracting at any production stage"
+        },
+        {
+          "url": "https://jlc-f.com/fr/produits/custom-solid-oak-side-table/",
+          "observed": "2026-12-01",
+          "text": "Custom Solid Oak Side Table & End Table"
+        },
+        {
+          "url": "https://jlc-f.com/fr/produits/custom-solid-oak-side-table/",
+          "observed": "2026-12-01",
+          "text": "Factory-direct from Shanghai"
+        },
+        {
+          "url": "https://jlc-f.com/fr/produits/custom-solid-oak-side-table/",
+          "observed": "2026-12-01",
+          "text": "Handcrafted in Shanghai, China"
+        }
+      ]
+    },
+    {
+      "id": "licheng",
+      "name": "Fuzhou Licheng Industrial Co., Ltd.",
+      "contact": "sales@licheng-china.com",
+      "sources": [
+        {
+          "url": "https://www.licheng-china.com/wholesale-end-side-tables-manufacturer.html",
+          "observed": "2026-12-01",
+          "text": "As a premier side table manufacturer with over 28 years of industry experience"
+        },
+        {
+          "url": "https://www.licheng-china.com/wholesale-end-side-tables-manufacturer.html",
+          "observed": "2026-12-01",
+          "text": "Natural Wood Side Table Flat-Pack Export Model NO.：LC25032"
+        },
+        {
+          "url": "https://www.licheng-china.com/wholesale-end-side-tables-manufacturer.html",
+          "observed": "2026-12-01",
+          "text": "Fuzhou, Fujian, China"
+        }
+      ]
+    },
+    {
+      "id": "e-reaching",
+      "name": "Foshan E-Reaching Trading Co., Ltd.",
+      "sources": [
+        {
+          "url": "https://e-reaching.com/",
+          "observed": "2026-12-01",
+          "text": "China-based furniture sourcing and procurement partner for hotel furniture, custom furniture, cinema seating, lighting and building materials."
+        },
+        {
+          "url": "https://e-reaching.com/",
+          "observed": "2026-12-01",
+          "text": "FOSHAN E-REACHING TRADING CO., LTD."
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "trace": [
+    {
+      "agent": "router",
+      "operation": "route",
+      "attempt": 1,
+      "ok": true,
+      "seconds": 4.538,
+      "proposed": "source",
+      "selected": "source"
+    },
+    {
+      "agent": "vision",
+      "operation": "inspect",
+      "attempt": 1,
+      "ok": true,
+      "seconds": 2.033
+    },
+    {
+      "agent": "scout",
+      "operation": "catalog",
+      "attempt": 1,
+      "ok": true,
+      "seconds": 0.001
+    },
+    {
+      "agent": "assessor",
+      "operation": "evaluate",
+      "attempt": 1,
+      "ok": true,
+      "seconds": 5.064
+    },
+    {
+      "agent": "writer",
+      "operation": "translate",
+      "attempt": 1,
+      "ok": true,
+      "seconds": 2.027
+    },
+    {
+      "agent": "writer",
+      "operation": "draft",
+      "attempt": 1,
+      "ok": true,
+      "seconds": 0.0
+    }
+  ]
+}

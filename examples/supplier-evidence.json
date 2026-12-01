@@ -1,0 +1,67 @@
+[
+  {
+    "id": "jlc",
+    "name": "JL&C Furniture",
+    "contact": "https://jlc-f.com/fr/produits/custom-solid-oak-side-table/",
+    "sources": [
+      {
+        "url": "https://jlc-f.com/fr/produits/custom-solid-oak-side-table/",
+        "observed": "2026-12-01",
+        "text": "manufactured in-house with no subcontracting at any production stage"
+      },
+      {
+        "url": "https://jlc-f.com/fr/produits/custom-solid-oak-side-table/",
+        "observed": "2026-12-01",
+        "text": "Custom Solid Oak Side Table & End Table"
+      },
+      {
+        "url": "https://jlc-f.com/fr/produits/custom-solid-oak-side-table/",
+        "observed": "2026-12-01",
+        "text": "Factory-direct from Shanghai"
+      },
+      {
+        "url": "https://jlc-f.com/fr/produits/custom-solid-oak-side-table/",
+        "observed": "2026-12-01",
+        "text": "Handcrafted in Shanghai, China"
+      }
+    ]
+  },
+  {
+    "id": "licheng",
+    "name": "Fuzhou Licheng Industrial Co., Ltd.",
+    "contact": "sales@licheng-china.com",
+    "sources": [
+      {
+        "url": "https://www.licheng-china.com/wholesale-end-side-tables-manufacturer.html",
+        "observed": "2026-12-01",
+        "text": "As a premier side table manufacturer with over 28 years of industry experience"
+      },
+      {
+        "url": "https://www.licheng-china.com/wholesale-end-side-tables-manufacturer.html",
+        "observed": "2026-12-01",
+        "text": "Natural Wood Side Table Flat-Pack Export Model NO.：LC25032"
+      },
+      {
+        "url": "https://www.licheng-china.com/wholesale-end-side-tables-manufacturer.html",
+        "observed": "2026-12-01",
+        "text": "Fuzhou, Fujian, China"
+      }
+    ]
+  },
+  {
+    "id": "e-reaching",
+    "name": "Foshan E-Reaching Trading Co., Ltd.",
+    "sources": [
+      {
+        "url": "https://e-reaching.com/",
+        "observed": "2026-12-01",
+        "text": "China-based furniture sourcing and procurement partner for hotel furniture, custom furniture, cinema seating, lighting and building materials."
+      },
+      {
+        "url": "https://e-reaching.com/",
+        "observed": "2026-12-01",
+        "text": "FOSHAN E-REACHING TRADING CO., LTD."
+      }
+    ]
+  }
+]

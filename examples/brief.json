@@ -1,0 +1,11 @@
+{
+  "reference": "reference.png",
+  "item": "side table",
+  "dimensions": "450 W x 450 D x 500 H mm",
+  "material": "solid oak",
+  "finish": "clear matte lacquer",
+  "quantity": 100,
+  "target_landed_cost": 60,
+  "currency": "USD",
+  "destination": "San Diego, CA 92101"
+}
