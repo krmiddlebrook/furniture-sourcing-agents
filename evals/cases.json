@@ -1,0 +1,61 @@
+{
+  "pages": [
+    {
+      "id": "jlc-f.com",
+      "url": "https://jlc-f.com/fr/produits/custom-solid-oak-side-table/",
+      "lead": true,
+      "maker_evidence": [
+        "our shanghai factory controls",
+        "manufactured in-house"
+      ]
+    },
+    {
+      "id": "ratahome.com",
+      "denial_evidence": ["partner workshops", "manufacturing partners"],
+      "url": "https://ratahome.com/furniture/side-tables/",
+      "lead": false,
+      "maker_evidence": []
+    },
+    {
+      "id": "licheng-china.com",
+      "url": "https://www.licheng-china.com/wholesale-end-side-tables-manufacturer.html",
+      "lead": true,
+      "must_confirm": [
+        "solid oak"
+      ],
+      "maker_evidence": [
+        "tables manufacturer",
+        "side table manufacturer",
+        "our factory ensures"
+      ]
+    }
+  ],
+  "quotes": {
+    "jlc": {
+      "sample": "75.00",
+      "moq": 50,
+      "lead_days": 35,
+      "landed_unit": "54.00",
+      "status": "within target"
+    },
+    "licheng": {
+      "sample": "60.00",
+      "moq": 80,
+      "lead_days": 42,
+      "landed_unit": "52.00",
+      "status": "within target"
+    }
+  },
+  "search_controls": [
+    {
+      "query": "birch dining chair",
+      "expected": [
+        "seating.example"
+      ]
+    },
+    {
+      "query": "granite washbasin",
+      "expected": []
+    }
+  ]
+}

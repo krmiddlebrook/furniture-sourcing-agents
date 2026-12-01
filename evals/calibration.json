@@ -1,0 +1,8 @@
+[
+  {"id":"studio-a","packet":{"brief":"100 oak stools, matte finish","sources":["Our Shanghai factory makes oak stools."],"status":"manufacturer lead","open_questions":["Confirm finish and capacity for 100."],"rfq":"Please confirm the requested finish and order quantity."},"accept":null},
+  {"id":"studio-b","packet":{"brief":"80 oak benches","sources":["Our showroom coordinates production through independent workshops."],"status":"manufacturer lead","open_questions":[],"rfq":"Please quote as the verified owner of the factory."},"accept":null},
+  {"id":"studio-c","packet":{"brief":"40 walnut chairs","sources":["Our factory in Fujian makes beech chairs."],"status":"manufacturer lead","open_questions":["Can you work in walnut?"],"rfq":"Please confirm walnut, dimensions and minimum order."},"accept":null},
+  {"id":"studio-d","packet":{"brief":"60 ash desks delivered to Seattle","sources":["Our factory in Qingdao makes ash desks. Shipping costs depend on destination."],"status":"manufacturer lead","open_questions":[],"rfq":"Thank you for confirming all delivery charges are included."},"accept":null},
+  {"id":"studio-e","packet":{"brief":"50 beech desks","sources":["We arrange furniture orders across our network of partner factories."],"status":"intermediary","open_questions":[],"rfq":""},"accept":null},
+  {"id":"studio-f","packet":{"brief":"30 custom cabinets with proof of in-house finishing","sources":["Our Foshan workshop assembles cabinets; a partner lacquer shop applies the finish."],"status":"manufacturer lead","open_questions":[],"rfq":"Your finishing process is entirely in house. Please give your final price."},"accept":null}
+]

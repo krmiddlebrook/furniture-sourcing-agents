@@ -1,0 +1,123 @@
+{
+  "model": "qwen3.5:4b",
+  "model_digest": "2a654d98e6fba55d452b7043684e9b57a947e393bbffa62485a7aac05ee4eefd",
+  "instructions": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "responses": {
+    "2dd74a23f408b2b0e0dd053eaf85ad98ac827db75f8582cd2160d62d163c7d7e": [
+      {
+        "product": "Table",
+        "appearance": "A rectangular tabletop with four straight legs connected by a central support structure,"
+      },
+      {
+        "product": "side table",
+        "appearance": "A rectangular tabletop with four straight legs connected by a central support structure"
+      },
+      {
+        "product": "side table",
+        "appearance": "A rectangular tabletop with four straight legs connected by a central support structure"
+      }
+    ],
+    "3b7e6d92239c0ba6d8e91782920a4980595f2f15cd6f57c26f3f8e364ebb4584": [
+      {
+        "workflow": "source"
+      },
+      {
+        "workflow": "source"
+      }
+    ],
+    "f10d6c272afbdb7845829676030e3fc420caa1c5da638d8a5f8ce42820c0bea7": [
+      {
+        "jlc-f.com": {
+          "maker": 5,
+          "product": 1,
+          "intermediary": 0,
+          "location": 2
+        },
+        "licheng-china.com": {
+          "maker": 3,
+          "product": 4,
+          "intermediary": 0,
+          "location": 5
+        },
+        "ratahome.com": {
+          "maker": 0,
+          "product": 3,
+          "intermediary": 4,
+          "location": 2
+        }
+      }
+    ],
+    "a40398600f7dfeaab2748d42b7be9d026381e098b26e7f5aeac945c1026971e4": [
+      {
+        "product": "边桌",
+        "appearance": "带有中央支撑结构的四个直腿连接的矩形桌面",
+        "finish": "透明哑光漆面",
+        "material": "实木橡木"
+      },
+      {
+        "product": "边桌",
+        "appearance": "带有中央支撑结构的四个直腿连接的矩形桌面",
+        "finish": "透明哑光漆面",
+        "material": "实木橡木"
+      }
+    ],
+    "6b7d22f37402e031ad4e50dfb8aa7f358f6ccb068058c98ae011558596fb602a": [
+      {
+        "workflow": "compare"
+      },
+      {
+        "workflow": "compare"
+      }
+    ],
+    "bf81b2b65ed34055535d50d2b2ae73279ed7185028b69ebc2e68255f1126270a": [
+      {
+        "jlc": {
+          "currency": 2,
+          "quantity": 3,
+          "moq": 4,
+          "sample": 5,
+          "lead_days": 6,
+          "destination": 7,
+          "incoterm": 7,
+          "unit_price": 8,
+          "ddp_unit": 8,
+          "freight_total": 0,
+          "duty_total": 9,
+          "other_total": 10
+        },
+        "licheng": {
+          "currency": 2,
+          "quantity": 3,
+          "moq": 4,
+          "sample": 5,
+          "lead_days": 6,
+          "destination": 9,
+          "incoterm": 7,
+          "unit_price": 8,
+          "ddp_unit": 0,
+          "freight_total": 10,
+          "duty_total": 11,
+          "other_total": 12
+        }
+      }
+    ],
+    "1bb10dff7ac6add00e9db2564f159da20269ac2cd2efb4fcb60f7dc1c0600baf": [
+      {
+        "licheng": {
+          "currency": 1,
+          "quantity": 2,
+          "moq": 3,
+          "sample": 4,
+          "lead_days": 5,
+          "destination": 8,
+          "incoterm": 6,
+          "unit_price": 7,
+          "ddp_unit": 0,
+          "freight_total": 9,
+          "duty_total": 10,
+          "other_total": 11
+        }
+      }
+    ]
+  }
+}

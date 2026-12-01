@@ -104,6 +104,10 @@ class LocalModel:
                 message,
             ],
         }
+        return self.complete(payload)
+
+    def complete(self, payload):
+        """Send the fully rendered model request to the local inference service."""
         request = Request(
             "http://127.0.0.1:11434/api/chat",
             data=json.dumps(payload).encode(),

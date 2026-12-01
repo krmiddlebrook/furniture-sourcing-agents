@@ -44,18 +44,46 @@ def translate(model, brief, vision):
     return {**vision, **{k + "_zh": v for k, v in translated.items()}}
 
 
+# Short headings ("Foshan Manufacturing") identify a topic, not the maker.
+OWN_PRODUCTION = re.compile(
+    r"\bour (?:[\w-]+ ){0,2}factor(?:y|ies) (?:controls?|produces?|manufactures?|makes?|builds?|operates?)\b"
+    r"|\b(?:we (?:manufacture|produce|make)|manufactured in.house|we (?:own|operate) (?:a |the |our )?factory)\b"
+    r"|自有工厂|我们生产",
+    re.I,
+)
+PARTNER_PRODUCTION = re.compile(
+    r"(?:made|built|manufactured|produced) (?:to order )?by (?:[\w’'’-]+ ){0,3}partner (?:workshops?|factories)"
+    r"|(?:our|selected) manufacturing partners|由合作工厂生产",
+    re.I,
+)
+CHINA_LOCATION = re.compile(
+    r"\b(?:China|Shanghai|Fujian|Guangdong|Foshan|Guangzhou|Shenzhen|Jiangxi|Qingdao|Zhejiang)\b|中国",
+    re.I,
+)
+
+
+def source_lines(doc):
+    for source in doc["sources"]:
+        for part in re.split(r"\n|(?<=[.!?。])\s+", source["text"]):
+            if part.strip():
+                yield part.strip()
+
+
 def evaluate(model, brief, vision, docs):
     # Each index refers to one literal excerpt from this supplier only.
     # Per-supplier schemas prevent changing IDs or silently omitting a supplier.
     candidates = {}
     schemas = {}
     for doc in docs:
-        excerpts = []
-        for source in doc["sources"]:
-            for part in re.split(r"\n|(?<=[.!?。])\s+", source["text"]):
-                if part.strip():
-                    excerpts.append(part.strip()[:520])
-        excerpts = list(dict.fromkeys(excerpts))[:60]
+        excerpts = list(dict.fromkeys(line[:520] for line in source_lines(doc)))
+        if len(excerpts) > 60:
+            # Keep explicit production evidence even when navigation fills the first screen.
+            excerpts.sort(
+                key=lambda line: (
+                    not (OWN_PRODUCTION.search(line) or PARTNER_PRODUCTION.search(line))
+                )
+            )
+        excerpts = excerpts[:60]
         candidates[doc["id"]] = dict(enumerate(excerpts, 1))
         option = {"type": "integer", "minimum": 0, "maximum": len(excerpts)}
         schemas[doc["id"]] = obj(
@@ -66,6 +94,7 @@ def evaluate(model, brief, vision, docs):
         "maker: the company explicitly identifies as the maker or describes its own factory/production. "
         "product: positive evidence it offers the requested category of furniture. Do not select merely related accessories. "
         "intermediary: the company identifies as a sourcing agent, trading company, reseller or procurement partner. "
+        "A manufacturing heading alone gives no ownership evidence. Partner workshops making the goods are intermediary evidence. "
         "location: a geographic location for this supplier in China. Do not infer factory ownership from the location. "
         "For every matching field select the most specific excerpt.",
         {
@@ -115,6 +144,7 @@ def assess(docs, answers, brief=None):
             key: citation(doc, row.get(key))
             for key in ("maker", "product", "intermediary", "location")
         }
+        allow_maker_fallback = not row.get("maker") or evidence["maker"] is not None
         # A cited catalog entry still has to describe the buyer's furniture family.
         item = (brief or {}).get("item", "")
         families = (
@@ -135,7 +165,7 @@ def assess(docs, answers, brief=None):
         # A factory mentioned in a broker's sales pitch is not an ownership claim.
         if evidence["maker"] and (
             not re.search(
-                r"manufactur|our (?:own )?factory|in.house|we (?:produce|make)|own production|自有工厂|生产厂家|制造商",
+                r"manufacturer\b|manufactured in.house|we (?:manufacture|produce|make)|our (?:[\w-]+ ){0,2}factory|own production|自有工厂|生产厂家|制造商",
                 evidence["maker"]["excerpt"],
                 re.I,
             )
@@ -146,12 +176,44 @@ def assess(docs, answers, brief=None):
             )
         ):
             evidence["maker"] = None
-        if evidence["location"] and not re.search(
-            r"China|中国|Shanghai|Fujian|Guangdong|Foshan|Guangzhou|Shenzhen|Jiangxi|Qingdao|Zhejiang",
-            evidence["location"]["excerpt"],
-            re.I,
+        if evidence["intermediary"]:
+            text = evidence["intermediary"]["excerpt"]
+            if not re.search(
+                r"sourcing|procurement|buying agent|trading|resell|middlem[ae]n|intermediar|partner|代理|贸易商",
+                text,
+                re.I,
+            ) or re.search(
+                r"\b(?:no|without) (?:intermediaries|middlemen|subcontractors|trading company)\b",
+                text,
+                re.I,
+            ):
+                evidence["intermediary"] = None
+        if evidence["location"] and not CHINA_LOCATION.search(
+            evidence["location"]["excerpt"]
         ):
             evidence["location"] = None
+        for line in source_lines(doc):
+            if (
+                not evidence["location"]
+                and CHINA_LOCATION.search(line)
+                and re.search(
+                    r"handcrafted in |manufactured in |factory.direct from |our [\w-]+ factory controls ",
+                    line,
+                    re.I,
+                )
+            ):
+                evidence["location"] = citation(doc, line)
+            if not evidence["intermediary"] and PARTNER_PRODUCTION.search(line):
+                evidence["intermediary"] = citation(doc, line)
+            if (
+                allow_maker_fallback
+                and not evidence["maker"]
+                and OWN_PRODUCTION.search(line)
+                and not re.search(
+                    r"\b(?:not|never|partner|supplier|cannot)\b|不生产", line, re.I
+                )
+            ):
+                evidence["maker"] = citation(doc, line)
         if not evidence["location"]:
             for source in doc["sources"]:
                 address = re.search(

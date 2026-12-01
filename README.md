@@ -70,6 +70,10 @@ If the Ollama service is stopped, run `ollama serve` in another terminal. After 
 python3 -m unittest discover -s tests -v
 ```
 
+## Evaluate an agent change
+
+Run `python3 -m evals` to check which factories the agents select and reject, what evidence they cite, and whether the quotes are usable. The agent searches a fixed local corpus. CI runs the same objective checks without a search key or model download. Paired local runs compare two revisions with the same inputs and a separate judge. Promotion requires human calibration. [Eval commands, golden cases and gate criteria](evals/README.md)
+
 ## What the agents decide
 
 A small local model selects the sourcing or comparison workflow using up to 32 output tokens. Python controls which specialists run and which tools each may use. Every agent has at most three distinct tools. A failed call gets one retry with the same input. If it fails again, that agent stops for the job. An optional page-read failure leaves the assessor free to work from the evidence already collected. The trace records each attempt and its duration. [Routing and permissions](sourcing/runtime.py) · [Workflow](sourcing/flow.py)
