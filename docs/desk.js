@@ -84,8 +84,31 @@ function finishChoice(id) {
   return current.finish_review?.[id]?.decision?.choice || "pending";
 }
 
-function eligibleForDecision(id) {
-  return !current.finish_review?.[id] || ["accepted", "approved"].includes(finishChoice(id));
+function eligibleQuotes(data) {
+  const makers = new Set(data.matches.filter(m => m.status === "manufacturer lead").map(m => m.id));
+  return (data.comparison?.rows || []).filter(r => {
+    const finish = data.finish_review?.[r.id];
+    return makers.has(r.id) && ["within target", "above target"].includes(r.status) &&
+      r.arrival_date && Number(r.landed_unit) > 0 && (!finish || ["accepted", "approved"].includes(finish.decision?.choice));
+  });
+}
+
+function lowestQuote(rows) {
+  return rows.reduce((best, r) => !best || Number(r.landed_unit) < Number(best.landed_unit) ? r : best, null);
+}
+
+function appendPriceEvidence(box, r) {
+  const fields = r.incoterm === "DDP" ? ["ddp_unit"] : ["unit_price", "freight_total", "duty_total", "other_total", "quantity"];
+  for (const field of fields) {
+    const clause = r.quoted_evidence[field];
+    if (clause) box.append(element("p", clause));
+  }
+  if (!r.original_reply) box.append(element("p", "Buyer-entered terms"));
+  if (r.incoterm !== "DDP" && r.terms?.unit_price != null) {
+    const t = r.terms;
+    box.append(element("p", t.unit_price + " + (" +
+      [t.freight_total, t.duty_total, t.other_total].join(" + ") + ") ÷ " + t.quantity + " = " + money(r.landed_unit, r.currency)));
+  }
 }
 
 function finishingPanel(match) {
@@ -288,17 +311,7 @@ function renderQuotes() {
       if (r.landed_unit != null) {
         const cost = details(money(r.landed_unit, r.currency));
         cost.querySelector("summary").setAttribute("aria-label", "Verify delivered price for " + name);
-        const fields = r.incoterm === "DDP" ? ["ddp_unit"] : ["unit_price", "freight_total", "duty_total", "other_total", "quantity"];
-        for (const field of fields) {
-          const clause = r.quoted_evidence[field];
-          if (clause) cost.append(element("p", clause));
-        }
-        if (!r.original_reply) cost.append(element("p", "Buyer-entered terms"));
-        if (r.incoterm !== "DDP" && r.terms?.unit_price != null) {
-          const t = r.terms;
-          cost.append(element("p", t.unit_price + " + (" +
-            [t.freight_total, t.duty_total, t.other_total].join(" + ") + ") ÷ " + t.quantity + " = " + money(r.landed_unit, r.currency)));
-        }
+        appendPriceEvidence(cost, r);
         costCell.replaceChildren(cost);
       }
       if (r.arrival_date) {
@@ -331,10 +344,10 @@ function renderQuotes() {
       if (current.finish_review?.[m.id]) area.append(finishingPanel(m));
     }
     area.append(scroll, ...followUps, terms);
-    const usable = c.rows.filter((r) => r.status !== "needs clarification" && r.arrival_date && r.landed_unit && eligibleForDecision(r.id));
+    const usable = eligibleQuotes(current);
     const nameOf = (r) => current.matches.find((m) => m.id === r.id)?.name || r.id;
     if (usable.length) {
-      const cheapest = usable.reduce((a, b) => Number(a.landed_unit) <= Number(b.landed_unit) ? a : b);
+      const cheapest = lowestQuote(usable);
       const earliest = usable.reduce((a, b) => a.arrival_date <= b.arrival_date ? a : b);
       let answer = "Lowest eligible delivered price: " + nameOf(cheapest) + " at " + money(cheapest.landed_unit, cheapest.currency) +
         " per unit, arriving " + cheapest.arrival_date + ".";

@@ -97,9 +97,76 @@ function setupFactoryFinder(example, local, openCase) {
     scroll();
     return item;
   }
+  function presentDemoOffer(data, quote) {
+    const b = data.brief;
+    const maker = data.matches.find(m => m.id === quote.id);
+    const unit = money(quote.landed_unit, quote.currency);
+    const total = money(Number(quote.landed_unit) * b.quantity, quote.currency);
+    const arrival = new Intl.DateTimeFormat("en-US", {dateStyle: "long", timeZone: "UTC"})
+      .format(new Date(quote.arrival_date + "T00:00:00Z"));
+    const tables = b.quantity + " " + b.material + " " + b.item + (b.quantity === 1 ? "" : "s");
+    const result = element("div", undefined, "chat-result chat-offer");
+    result.append(element("small", "Simulated quote"),
+      element("strong", maker.name + " can make your " + tables + "."),
+      element("p", total + " delivered (" + unit + " each), arriving in " + b.destination + " on " + arrival + "."));
+    message("Factory finder", result);
+
+    const evidence = element("section", undefined, "offer-evidence");
+    evidence.id = "offer-evidence";
+    evidence.hidden = true;
+    const heading = element("h3", "Evidence for " + maker.name);
+    heading.tabIndex = -1;
+    evidence.append(heading);
+    if (maker.evidence.maker) {
+      evidence.append(element("strong", "Factory record"), element("blockquote", maker.evidence.maker.excerpt), sourceLink(maker.evidence.maker));
+    }
+    evidence.append(element("strong", "Simulated supplier quote"));
+    const finish = data.finish_review?.[maker.id];
+    if (finish) evidence.append(element("p", finish.excerpt + " " + finishLabels[finish.decision.choice] + "."));
+    appendPriceEvidence(evidence, quote);
+    evidence.append(element("p", quote.quoted_evidence.arrival_date),
+      element("p", b.quantity + " × " + unit + " = " + total + " delivered. Sample charges are separate."));
+    if (quote.original_reply) {
+      const full = details("Read the full simulated reply");
+      full.append(element("p", quote.original_reply));
+      evidence.append(full);
+    }
+    result.append(evidence);
+    const review = action("Review evidence", () => {
+      evidence.hidden = !evidence.hidden;
+      review.setAttribute("aria-expanded", String(!evidence.hidden));
+      review.textContent = evidence.hidden ? "Review evidence" : "Hide evidence";
+      if (evidence.hidden) scroll();
+      else { heading.focus({preventScroll: true}); heading.scrollIntoView({block: "start"}); }
+    });
+    review.setAttribute("aria-controls", evidence.id);
+    review.setAttribute("aria-expanded", "false");
+    const confirm = action("Confirm demo order", () => {
+      evidence.hidden = true;
+      review.setAttribute("aria-expanded", "false");
+      review.textContent = "Review evidence";
+      const receipt = message("Factory finder", "Demo order confirmed with " + maker.name + " for " + tables +
+        " at " + total + " delivered to " + b.destination + " on " + arrival + ". This simulation stays in your browser.");
+      actions.replaceChildren(review, action("Open factory shortlist", () => { close(); openCase(data); }), action("Replay example", startExample));
+      receipt.tabIndex = -1;
+      receipt.focus({preventScroll: true});
+      scroll();
+    }, "primary");
+    actions.replaceChildren(confirm, review);
+    scroll();
+  }
   function deliver(data) {
     tasks?.lastElementChild?.classList.remove("working");
     phase(3);
+    pause.hidden = true;
+    if (mode === "example") {
+      clearControls();
+      const offer = data.comparison?.simulation && lowestQuote(eligibleQuotes(data).filter(r => r.status === "within target"));
+      if (offer) { presentDemoOffer(data, offer); return; }
+      message("Factory finder", "There’s no eligible quote within your delivered budget. Review the factory leads and outstanding terms before choosing a supplier.");
+      actions.append(action("Open factory shortlist", () => { close(); openCase(data); }, "primary"), action("Replay example", startExample));
+      return;
+    }
     const leads = data.matches.filter(m => m.status === "manufacturer lead");
     const result = element("div", undefined, "chat-result");
     result.append(element("strong", leads.length + (leads.length === 1 ? " factory lead" : " factory leads")));
@@ -112,8 +179,6 @@ function setupFactoryFinder(example, local, openCase) {
     } else result.append(element("p", "Open the case to review the candidates and missing evidence."));
     message("Factory finder", result);
     actions.replaceChildren(action("Open factory shortlist", () => { close(); openCase(data); }, "primary"));
-    pause.hidden = true;
-    if (mode === "example") actions.append(action("Replay example", startExample));
   }
   function clearControls() {
     clearTimeout(timer);
