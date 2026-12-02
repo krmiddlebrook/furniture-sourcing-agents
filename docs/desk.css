@@ -547,20 +547,46 @@ body:has(#tour-dialog[open]) { overflow: hidden; }
 .finder-footer { flex: none; border-top: 1px solid var(--line); padding: .75rem 1.2rem max(.65rem, env(safe-area-inset-bottom)); max-height: 47%; overflow: auto; }
 #chat-actions { margin: 0; gap: .4rem; }
 #chat-actions button, .finder-footer button { font-size: .86rem; }
-#chat-actions .chat-reply {
+/* Keep the action beside the question even on a tall phone screen. */
+.chat-reply {
   display: grid;
-  gap: .18rem;
-  width: 100%;
-  padding: .65rem .9rem;
+  width: fit-content;
+  max-width: min(88%, 25rem);
+  margin: 1.3rem .45rem 1.2rem auto;
+  padding: .85rem 1rem;
+  gap: .35rem;
   text-align: left;
+  border-radius: .9rem .9rem .2rem .9rem;
 }
-.chat-reply small { color: #dce6d9; font-weight: 500; }
+.chat-reply small { color: #dce6d9; font-size: .78rem; font-weight: 500; }
+.reply-text { line-height: 1.4; }
+.send-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  justify-self: end;
+  margin-top: .35rem;
+  padding: .35rem .7rem;
+  border-radius: 2rem;
+  background: #ffda86;
+  color: #283226;
+  font-size: .91rem;
+}
+.send-cue span { font-size: 1.15em; line-height: 1; }
 .first-reply {
-  animation: invite-reply 1.1s ease-in-out .4s 2;
+  outline: 2px solid #b6761d;
+  outline-offset: 2px;
+  box-shadow: 0 4px 0 #a36c23, 0 7px 12px #173e3228;
+  animation: invite-reply 2.8s ease-in-out infinite;
 }
 @keyframes invite-reply {
-  50% { transform: translateY(-3px); box-shadow: 0 0 0 4px #507f6840, 0 5px 12px #173e322a; }
+  0%, 75%, 100% { transform: translateY(0); }
+  35% {
+    transform: translateY(-7px);
+    box-shadow: 0 0 0 8px #edb45280, 0 11px 16px #173e3250;
+  }
 }
+.chat-reply:focus-visible { outline: 3px solid #2859a1; outline-offset: 3px; }
 #chat-upload-label { position: relative; display: inline-block; margin-top: .45rem; text-decoration: underline; color: var(--green); cursor: pointer; }
 #chat-upload-label input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; padding: 0; }
 #chat-upload-label:focus-within { outline: 2px solid var(--green); }
@@ -581,5 +607,5 @@ body:has(#tour-dialog[open]) { overflow: hidden; }
 }
 @media(prefers-reduced-motion: reduce) {
   #tour-dialog[open], .chat-line, .first-reply { animation: none; }
-  .first-reply { box-shadow: 0 0 0 3px #507f6850; }
+  .first-reply { box-shadow: 0 0 0 5px #edb45265, 0 6px 12px #173e3230; }
 }

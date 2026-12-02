@@ -126,16 +126,26 @@ function setupFactoryFinder(example, local, openCase) {
   function exampleControls() {
     if (frame === timeline.length) return;
     const next = timeline[frame];
+    const previousReply = log.querySelector(".chat-reply");
+    const keepFocus = actions.contains(document.activeElement) || previousReply === document.activeElement;
+    previousReply?.remove();
     const control = next.reply ? action("", () => {
       if (mode === "example" && timeline[frame] === next) advance();
     }, "primary chat-reply") : action("Next message", advance);
+    actions.replaceChildren();
     if (next.reply) {
-      control.append(element("small", "Send reply"), element("span", next.reply));
+      const send = element("strong", next.intro ? "Send reply to start" : "Send reply", "send-cue");
+      const arrow = element("span", "↑");
+      arrow.setAttribute("aria-hidden", "true");
+      send.append(arrow);
+      control.append(element("small", "Your suggested reply"), element("span", next.reply, "reply-text"), send);
       if (next.intro) control.classList.add("first-reply");
+      log.append(control);
+      scroll();
+    } else {
+      actions.append(control);
     }
-    const keepFocus = actions.contains(document.activeElement);
-    actions.replaceChildren(control,
-      action("Use example photo for my brief", () => personal(example.reference, example.brief.reference)));
+    actions.append(action("Use example photo for my brief", () => personal(example.reference, example.brief.reference)));
     if (keepFocus) control.focus({preventScroll: true});
     pause.hidden = Boolean(next.reply);
     pause.textContent = paused ? "Play example" : "Pause example";
@@ -180,7 +190,7 @@ function setupFactoryFinder(example, local, openCase) {
     const b = example.brief;
     const stagesInRun = example.source_stages.filter(name => stages[name] && name !== "router");
     timeline = [
-      {show: () => message("Factory finder", "Welcome. What would you like to source? Choose the reply below to start.")},
+      {show: () => message("Factory finder", "Welcome. What would you like to source?")},
       {...buyerReply(opening), intro: true},
       {show: () => message("Factory finder", "Share a photo and I’ll look for makers with evidence they can build it.")},
       {reply: "Attach the example side-table photo", show: () => attachment(example.reference, "Reference · oak side table")},
