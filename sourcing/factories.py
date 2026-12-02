@@ -245,7 +245,7 @@ def assess(docs, answers, brief=None):
         gaps = list(row.get("uncertainties", []))
         for field in ("material", "finish"):
             requested = (brief or {}).get(field)
-            if requested and not any(
+            if status == "manufacturer lead" and requested and not any(
                 requested.casefold() in source["text"].casefold()
                 for source in doc["sources"]
             ):
@@ -270,6 +270,24 @@ def rfq(supplier, b, v, filename):
     destination = b.get("destination") or "[delivery city and postal code needed]"
     dest_zh = b.get("destination") or "[请补充收货城市和邮编]"
     material = b.get("material") or "Please identify the proposed material."
+    questions = [c for c in supplier.get("research", []) if c.get("question")]
+    en = [c["question"] for c in questions]
+    zh_values = {
+        "material": v["material_zh"],
+        "finish": v["finish_zh"],
+        "quantity": f"{b['quantity']} 件",
+    }
+    zh = [
+        f"请提供以往生产{v['product_zh']}并满足以下要求的订单实例：{zh_values[c['field']]}。"
+        for c in questions
+    ]
+    if supplier.get("partner_finish"):
+        en.append(
+            "Please identify the finishing partner and confirm whether your factory takes responsibility for the complete order, price and arrival date. Identify any deviation requiring buyer approval."
+        )
+        zh.append(
+            "请说明合作涂装厂，并确认贵厂能否对整单价格和到货日期负责。如有偏离要求之处，请列明以供买方批准。"
+        )
     return f"""DRAFT / 询价草稿
 To / 收件方: {supplier["name"]}
 Direct contact / 联系方式: {supplier["contact"]}
@@ -280,20 +298,24 @@ Please quote production to the attached reference. Visible design: {v["appearanc
 Dimensions: {b["dimensions"]}. Material: {material}. Finish: {b["finish"]}.
 Order: {b["quantity"]} units. Destination: {destination}. Quote currency: {b["currency"]}.
 Please confirm your factory's legal name, production address, which processes you do in-house,
-and any deviations. Include a comparable product or production photo.
+and any deviations. Please confirm you can deliver the specified finish and full order quantity.
+{chr(10).join(en)}
 Please state sample cost and sample freight separately, MOQ, production lead time in calendar days,
 unit price at this quantity and delivery terms. For DDP, quote the all-in price per unit delivered
 to the destination including duties and fees. Otherwise itemize all remaining freight, duties/taxes,
 clearance and other delivery costs for the entire order. Mark each included charge or unknown explicitly.
+Please state the calendar arrival date you can commit to at {destination} (YYYY-MM-DD), including transit and final delivery.
 Include carton dimensions, gross weight and quote validity.
 
 询价 | {v["product_zh"]} | {b["quantity"]} 件
 请按照附件参考图报价。外观：{v["appearance_zh"].rstrip("。")}。
 尺寸：{b["dimensions"]}。材质：{v["material_zh"] or "请注明建议材质"}（{b.get("material") or "待确认"}）。表面处理：{v["finish_zh"]}（{b["finish"]}）。
 数量：{b["quantity"]} 件。收货地：{dest_zh}。报价币种：{b["currency"]}。
-请确认工厂注册全称、生产地址、自有工序以及与要求不符之处，并提供类似产品或生产照片。
+请确认工厂注册全称、生产地址、自有工序以及与要求不符之处。请确认本单所需的表面处理与数量。
+{chr(10).join(zh)}
 请分别列出样品费与样品运费、最小起订量、生产周期（自然日）、本数量下的单价和贸易术语。
 如报 DDP，请列明送达上述地点且包含税费和杂费的每件总价。否则请分项列出整单尚需支付的
 运费、关税及税费、清关费和其他配送费用，注明已含、为零或待确认的项目。
+请确认整单送达 {dest_zh} 的到货日期（YYYY-MM-DD），含运输及末端派送。
 请附上外箱尺寸、毛重及报价有效期。
 """

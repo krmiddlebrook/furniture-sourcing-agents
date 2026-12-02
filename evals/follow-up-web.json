@@ -1,0 +1,17 @@
+[
+  {
+    "url": "https://tables.example/factory",
+    "title": "Walnut side table factory",
+    "html": "<p>We are a side table manufacturer. Our Foshan factory produces side tables.</p><p>Factory address: Foshan, Guangdong, China</p><p>Our standard side tables are beech.</p>"
+  },
+  {
+    "url": "https://tables.example/completed-orders",
+    "title": "Past orders walnut projects delivered",
+    "html": "<p>We delivered 50 solid walnut side tables for a hotel renovation.</p><p>A partner lacquer shop applies the finish.</p>"
+  },
+  {
+    "url": "https://broker.example/project",
+    "title": "Past orders clear matte lacquer projects",
+    "html": "<p>We shipped 100 clear matte lacquer side tables.</p>"
+  }
+]

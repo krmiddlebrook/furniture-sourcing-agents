@@ -43,32 +43,131 @@ function details(label) {
   box.append(element("summary", label));
   return box;
 }
+function buyerDraft(id) {
+  const draft = current.drafts[id];
+  if (!current.finish_review?.[id] || finishChoice(id) !== "sample") return draft;
+  return draft + "\nPlease provide a physical sample of the specified finish for buyer approval before production. Confirm the sample cost and delivery date.\n请在投产前提供指定表面处理的实物样品，供买方确认，并说明样品费用和送达日期。\n";
+}
+
 function openDraft(id) {
   activeDraft = id;
   const match = current.matches.find((m) => m.id === id);
   $("rfq-name").textContent = match.name;
-  $("rfq-body").textContent = current.drafts[id];
+  $("rfq-body").textContent = buyerDraft(id);
   $("rfq").showModal();
 }
 $("export-rfq").onclick = () =>
   download(
     activeDraft + "-RFQ.txt",
-    new Blob([current.drafts[activeDraft]], {
+    new Blob([buyerDraft(activeDraft)], {
       type: "text/plain;charset=utf-8",
     }),
   );
 
+function sourceLink(citation) {
+  const link = element("a", new URL(citation.url).hostname + (citation.observed ? " · " + citation.observed : ""));
+  if (new URL(citation.url).protocol === "https:") link.href = citation.url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  return link;
+}
+
+const finishLabels = {
+  pending: "Awaiting buyer review",
+  accepted: "Partner finishing accepted",
+  sample: "Sample approval required",
+  approved: "Finish sample approved",
+  excluded: "Excluded by buyer",
+};
+
+function finishChoice(id) {
+  return current.finish_review?.[id]?.decision?.choice || "pending";
+}
+
+function eligibleForDecision(id) {
+  return !current.finish_review?.[id] || ["accepted", "approved"].includes(finishChoice(id));
+}
+
+function finishingPanel(match) {
+  const item = current.finish_review[match.id];
+  const choice = finishChoice(match.id);
+  const panel = element("article", undefined, "finish-review");
+  panel.append(element("h3", match.name + " · Partner finishing"),
+    element("p", "Requested finish: " + current.brief.finish),
+    element("blockquote", item.excerpt));
+  if (item.url) panel.append(sourceLink(item));
+  else panel.append(element("small", item.source));
+  const effect = {
+    pending: "Review this exception before choosing this factory.",
+    accepted: "This factory can be selected when its price and arrival date are complete.",
+    sample: "Keep this factory on the shortlist. Its offer is on hold until you approve the physical finish sample.",
+    approved: "You approved the sample. This factory can be selected when its commercial terms are complete.",
+    excluded: "This factory is outside your shortlist and buying options. Its evidence is still available.",
+  };
+  panel.append(element("p", finishLabels[choice] + ". " + effect[choice]));
+  if (item.decision?.note) panel.append(element("p", "Your reason: " + item.decision.note));
+  const controls = details(choice === "pending" ? "Resolve finishing exception" : "Change finishing decision");
+  const edit = element("form", undefined, "finish-form");
+  const label = element("label", "Buyer decision");
+  const select = element("select");
+  const options = {
+    pending: "Leave open for review", accepted: "Accept partner finishing", sample: "Require a finish sample",
+    ...(["sample", "approved"].includes(choice) ? {approved: "I inspected and approve the finish sample"} : {}),
+    excluded: "Exclude this factory",
+  };
+  for (const [value, text] of Object.entries(options)) {
+    const option = element("option", text);
+    option.value = value;
+    select.append(option);
+  }
+  select.value = choice;
+  label.append(select);
+  const noteLabel = element("label", "Reason (optional)");
+  const note = element("textarea");
+  note.maxLength = 500;
+  note.value = item.decision?.note || "";
+  noteLabel.append(note);
+  const save = element("button", "Save decision", "primary");
+  const status = element("p");
+  status.setAttribute("role", "status");
+  edit.append(label, noteLabel, save, status);
+  edit.onsubmit = async (event) => {
+    event.preventDefault();
+    save.disabled = true;
+    const decision = {basis: item.basis, choice: select.value, note: note.value.trim()};
+    try {
+      if (current.id === "demo") {
+        localStorage.setItem("factory-desk.demo.finish." + item.basis, JSON.stringify(decision));
+        item.decision = decision;
+      } else {
+        const result = await post("finish", {id: current.id, supplier: match.id, ...decision});
+        item.decision = result.decision;
+      }
+      renderFactories();
+      renderQuotes();
+      $("notice").textContent = match.name + ": " + finishLabels[item.decision.choice] + ". Decision saved.";
+      $("notice").focus();
+    } catch (error) {
+      status.textContent = "Decision could not be saved. " + error.message;
+      save.disabled = false;
+    }
+  };
+  controls.append(edit);
+  panel.append(controls);
+  return panel;
+}
+
 function supplier(match) {
   const card = element("article", undefined, "supplier");
   const head = element("div", undefined, "rowhead");
-  head.append(element("h3", match.name), element("span", match.status, "tag"));
+  head.append(element("h3", match.name), element("span", current.finish_review?.[match.id] ? finishLabels[finishChoice(match.id)] : match.status, "tag"));
   card.append(head);
   const excerpts = Object.entries(match.evidence).filter(([, e]) => e);
   const first =
     match.evidence.maker ||
     match.evidence.intermediary ||
     match.evidence.product;
-  if (first) card.append(element("p", "“" + first.excerpt + "”"));
+  if (first) card.append(element("p", "“" + first.excerpt + "”"), sourceLink(first));
   if (match.uncertainties.length && current.drafts[match.id]) {
     card.append(element("small", match.uncertainties[0]));
   }
@@ -94,9 +193,25 @@ function supplier(match) {
     row.append(link);
     proof.append(row);
   }
+  if (match.research?.length) {
+    const research = details("What did we check before asking this factory?");
+    for (const check of match.research) {
+      const row = element("div", undefined, "evidence");
+      row.append(element("strong", check.field + " · " + check.outcome));
+      for (const e of check.evidence) row.append(element("p", e.excerpt), sourceLink(e));
+      if (check.capacity_claim) row.append(element("p", "Stated capacity: " + check.capacity_claim.excerpt), sourceLink(check.capacity_claim));
+      row.append(element("small", check.scope + " · " + check.query));
+      if (check.error) row.append(element("p", check.error));
+      if (check.question) row.append(element("p", check.question));
+      research.append(row);
+    }
+    if (match.partner_finish) research.append(element("p", match.partner_finish.excerpt), sourceLink(match.partner_finish));
+    card.append(research);
+  }
   for (const gap of match.uncertainties) proof.append(element("p", gap));
   card.append(proof);
-  if (current.drafts[match.id]) {
+  if (current.finish_review?.[match.id]) card.append(finishingPanel(match));
+  if (current.drafts[match.id] && finishChoice(match.id) !== "excluded") {
     const actions = element("div", undefined, "actions");
     actions.append(
       action("Review bilingual RFQ", () => openDraft(match.id), "primary"),
@@ -106,9 +221,9 @@ function supplier(match) {
   return card;
 }
 function renderFactories() {
-  const leads = current.matches.filter((m) => m.status === "manufacturer lead");
+  const leads = current.matches.filter((m) => m.status === "manufacturer lead" && finishChoice(m.id) !== "excluded");
   const others = current.matches.filter(
-    (m) => m.status !== "manufacturer lead",
+    (m) => !leads.includes(m),
   );
   $("factory-title").textContent =
     leads.length +
@@ -148,10 +263,12 @@ function renderQuotes() {
       "Sample",
       "MOQ",
       "Production",
-      "Landed / unit",
+      "Delivered / unit",
+      "Arrival at destination",
       "Result",
     ])
       header.append(element("th", label));
+    const followUps = [];
     const body = table.createTBody(),
       terms = details("Inspect the quoted terms");
     for (const r of c.rows) {
@@ -163,30 +280,76 @@ function renderQuotes() {
         r.moq ?? "Unknown",
         r.lead_days == null ? "Unknown" : r.lead_days + " days",
         money(r.landed_unit, r.currency),
-        r.status,
+        r.arrival_date || "Unconfirmed",
+        [r.arrival_date ? r.status : "Needs clarification", current.finish_review?.[r.id] ? finishLabels[finishChoice(r.id)] : ""].filter(Boolean).join(" · "),
       ])
         row.insertCell().textContent = v;
+      const costCell = row.cells[4];
+      if (r.landed_unit != null) {
+        const cost = details(money(r.landed_unit, r.currency));
+        cost.querySelector("summary").setAttribute("aria-label", "Verify delivered price for " + name);
+        const fields = r.incoterm === "DDP" ? ["ddp_unit"] : ["unit_price", "freight_total", "duty_total", "other_total", "quantity"];
+        for (const field of fields) {
+          const clause = r.quoted_evidence[field];
+          if (clause) cost.append(element("p", clause));
+        }
+        if (!r.original_reply) cost.append(element("p", "Buyer-entered terms"));
+        if (r.incoterm !== "DDP" && r.terms?.unit_price != null) {
+          const t = r.terms;
+          cost.append(element("p", t.unit_price + " + (" +
+            [t.freight_total, t.duty_total, t.other_total].join(" + ") + ") ÷ " + t.quantity + " = " + money(r.landed_unit, r.currency)));
+        }
+        costCell.replaceChildren(cost);
+      }
+      if (r.arrival_date) {
+        const arrival = details(r.arrival_date);
+        arrival.querySelector("summary").setAttribute("aria-label", "Verify arrival date for " + name);
+        arrival.append(element("p", r.quoted_evidence.arrival_date || "Buyer-entered arrival date"));
+        row.cells[5].replaceChildren(arrival);
+      }
+      if (r.follow_up?.length) {
+        const ask = details("Request missing terms from " + name);
+        for (const q of r.follow_up) ask.append(element("p", q));
+        followUps.push(ask);
+      }
       const card = element("article", undefined, "quote-card");
       card.append(element("h3", name));
       for (const [k, v] of Object.entries(r.quoted_evidence))
         card.append(element("p", k.replaceAll("_", " ") + " · “" + v + "”"));
+      if (r.original_reply) {
+        const original = details("Read original supplier reply");
+        original.append(element("p", r.original_reply));
+        card.append(original);
+      }
       for (const issue of r.issues)
         card.append(element("p", "Clarify: " + issue));
       terms.append(card);
     }
     const scroll = element("div", undefined, "quote-table");
     scroll.append(table);
-    area.append(scroll, terms);
-    if (c.simulation && current.id === "demo") {
-      area.prepend(
-        element(
-          "p",
-          "Licheng saves $200 on 100 tables. JL&C quotes production seven days sooner. Neither offer confirms the sample meets the brief.",
-          "quote-card",
-        ),
-      );
+    for (const m of current.matches) {
+      if (current.finish_review?.[m.id]) area.append(finishingPanel(m));
     }
-    const usable = c.rows.filter((r) => r.status !== "needs clarification");
+    area.append(scroll, ...followUps, terms);
+    const usable = c.rows.filter((r) => r.status !== "needs clarification" && r.arrival_date && r.landed_unit && eligibleForDecision(r.id));
+    const nameOf = (r) => current.matches.find((m) => m.id === r.id)?.name || r.id;
+    if (usable.length) {
+      const cheapest = usable.reduce((a, b) => Number(a.landed_unit) <= Number(b.landed_unit) ? a : b);
+      const earliest = usable.reduce((a, b) => a.arrival_date <= b.arrival_date ? a : b);
+      let answer = "Lowest eligible delivered price: " + nameOf(cheapest) + " at " + money(cheapest.landed_unit, cheapest.currency) +
+        " per unit, arriving " + cheapest.arrival_date + ".";
+      if (earliest.arrival_date < cheapest.arrival_date) answer += " For earlier delivery, " + nameOf(earliest) +
+        " quotes " + earliest.arrival_date + " at " + money(earliest.landed_unit, earliest.currency) + " per unit.";
+      for (const r of c.rows) {
+        if (current.finish_review?.[r.id] && ["pending", "sample"].includes(finishChoice(r.id)) &&
+            r.status !== "needs clarification" && r.landed_unit && r.arrival_date && Number(r.landed_unit) < Number(cheapest.landed_unit)) {
+          answer += " " + nameOf(r) + " offers " + money(r.landed_unit, r.currency) + " per unit for arrival " + r.arrival_date + ", subject to your finishing decision.";
+        }
+      }
+      area.prepend(element("p", answer, "quote-card"));
+    } else {
+      area.prepend(element("p", "No offer is ready to select. Review the finishing decisions and missing commercial terms below.", "quote-card"));
+    }
     if (usable.length) {
       const decision = element("form", undefined, "replies");
       decision.append(element("h3", "Save your sourcing decision"));
@@ -221,12 +384,20 @@ function renderQuotes() {
             " units delivered to " +
             current.brief.destination,
           "Landed per unit: " + money(r.landed_unit, r.currency),
+          "Quoted arrival: " + r.arrival_date,
           "Production: " + r.lead_days + " days",
           "Sample: " + money(r.sample, r.currency),
           "MOQ: " + r.moq,
           "",
           note.value.trim(),
           "",
+          ...Object.entries(current.finish_review || {}).flatMap(([id, item]) => [
+            (current.matches.find((m) => m.id === id)?.name || id) + " · " + finishLabels[finishChoice(id)],
+            "Requested finish: " + current.brief.finish,
+            item.source + ": " + item.excerpt,
+            item.url || "",
+            item.decision?.note ? "Buyer reason: " + item.decision.note : "",
+          ]),
           ...match.uncertainties,
           ...new Set(match.sources),
         ];
@@ -238,13 +409,14 @@ function renderQuotes() {
       area.append(decision);
     }
   }
-  if (local && current.id !== "demo" && Object.keys(current.drafts).length) {
+  const activeDrafts = Object.keys(current.drafts).filter((id) => finishChoice(id) !== "excluded");
+  if (local && current.id !== "demo" && activeDrafts.length) {
     const replyForm = element("form", undefined, "replies");
     replyForm.append(
       element("h3", "Add supplier replies"),
       element("p", "Paste one or more replies in English or Chinese."),
     );
-    for (const id of Object.keys(current.drafts)) {
+    for (const id of activeDrafts) {
       const label = element(
         "label",
         current.matches.find((m) => m.id === id).name,
@@ -273,6 +445,8 @@ function renderQuotes() {
       try {
         const result = await post("compare", { id: current.id, replies });
         current.comparison = result.comparison;
+        current.finish_review = result.finish_review;
+        renderFactories();
         renderQuotes();
         $("notice").textContent = "Saved " + result.file;
       } catch (e) {
@@ -294,6 +468,14 @@ $("factory-tab").onclick = () => tab(false);
 $("quote-tab").onclick = () => tab(true);
 function show(data) {
   current = data;
+  if (data.id === "demo") {
+    for (const item of Object.values(data.finish_review || {})) {
+      try {
+        const stored = JSON.parse(localStorage.getItem("factory-desk.demo.finish." + item.basis));
+        if (stored?.basis === item.basis && Object.hasOwn(finishLabels, stored.choice) && typeof stored.note === "string") item.decision = stored;
+      } catch { /* The public case can still be inspected without browser storage. */ }
+    }
+  }
   const b = data.brief;
   const name =
     [b.material, b.item].filter(Boolean).join(" ") || "Furniture brief";
@@ -308,7 +490,7 @@ function show(data) {
     "Deliver to " + (b.destination || "destination pending");
   renderFactories();
   renderQuotes();
-  tab(false);
+  tab(Boolean(data.comparison));
   $("adapt").disabled = false;
   $("workspace").hidden = false;
   $("loading").hidden = true;
@@ -330,6 +512,7 @@ $("adapt").onclick = () => {
   $("editor-help").textContent = local
     ? "Edit the case to match your order. Factory matching uses the three suppliers in the local catalog."
     : "Edit the example for your order and take the brief with you. Your changes stay in this browser tab.";
+  $("live-option").hidden = !local;
   $("run-brief").hidden = !local;
   $("editor").showModal();
 };
@@ -404,6 +587,7 @@ form.onsubmit = async (event) => {
         "Reading the reference and checking factory evidence with Ollama. This may take a minute…";
       const result = await post("source", {
         brief,
+        web: $("live-search").checked,
         image: editingImage.split(",")[1],
       });
       show(result);

@@ -41,9 +41,55 @@
         "https://jlc-f.com/fr/produits/custom-solid-oak-side-table/"
       ],
       "uncertainties": [
-        "Ask the supplier to confirm the requested finish (clear matte lacquer)."
+        "Please provide a past side table order showing clear matte lacquer.",
+        "Please provide a past side table order showing 100 pieces."
       ],
-      "contact": "https://jlc-f.com/fr/produits/custom-solid-oak-side-table/"
+      "contact": "https://jlc-f.com/fr/produits/custom-solid-oak-side-table/",
+      "research": [
+        {
+          "field": "material",
+          "query": "site:jlc-f.com side table solid oak past orders delivered projects",
+          "scope": "saved supplier records",
+          "checked": [
+            "https://jlc-f.com/fr/produits/custom-solid-oak-side-table/"
+          ],
+          "evidence": [
+            {
+              "excerpt": "Custom Solid Oak Side Table & End Table",
+              "url": "https://jlc-f.com/fr/produits/custom-solid-oak-side-table/",
+              "observed": "2026-12-01"
+            }
+          ],
+          "outcome": "listed for this product"
+        },
+        {
+          "field": "finish",
+          "query": "site:jlc-f.com side table clear matte lacquer past orders delivered projects",
+          "scope": "saved supplier records",
+          "checked": [
+            "https://jlc-f.com/fr/produits/custom-solid-oak-side-table/"
+          ],
+          "evidence": [],
+          "outcome": "unresolved",
+          "question": "Please provide a past side table order showing clear matte lacquer."
+        },
+        {
+          "field": "quantity",
+          "query": "site:jlc-f.com side table 100 pieces past orders delivered projects",
+          "scope": "saved supplier records",
+          "checked": [
+            "https://jlc-f.com/fr/produits/custom-solid-oak-side-table/"
+          ],
+          "evidence": [],
+          "outcome": "unresolved",
+          "capacity_claim": {
+            "excerpt": "We work with interior designers on single commissions and with hotel procurement teams on batches of 100+ pieces, applying the same approach at both scales.",
+            "url": "https://jlc-f.com/fr/produits/custom-solid-oak-side-table/",
+            "observed": "2026-12-01"
+          },
+          "question": "Please provide a past side table order showing 100 pieces."
+        }
+      ]
     },
     {
       "id": "licheng",
@@ -73,10 +119,46 @@
         "https://www.licheng-china.com/wholesale-end-side-tables-manufacturer.html"
       ],
       "uncertainties": [
-        "Ask the supplier to confirm the requested material (solid oak).",
-        "Ask the supplier to confirm the requested finish (clear matte lacquer)."
+        "Please provide a past side table order showing solid oak.",
+        "Please provide a past side table order showing clear matte lacquer.",
+        "Please provide a past side table order showing 100 pieces."
       ],
-      "contact": "sales@licheng-china.com"
+      "contact": "sales@licheng-china.com",
+      "research": [
+        {
+          "field": "material",
+          "query": "site:licheng-china.com side table solid oak past orders delivered projects",
+          "scope": "saved supplier records",
+          "checked": [
+            "https://www.licheng-china.com/wholesale-end-side-tables-manufacturer.html"
+          ],
+          "evidence": [],
+          "outcome": "unresolved",
+          "question": "Please provide a past side table order showing solid oak."
+        },
+        {
+          "field": "finish",
+          "query": "site:licheng-china.com side table clear matte lacquer past orders delivered projects",
+          "scope": "saved supplier records",
+          "checked": [
+            "https://www.licheng-china.com/wholesale-end-side-tables-manufacturer.html"
+          ],
+          "evidence": [],
+          "outcome": "unresolved",
+          "question": "Please provide a past side table order showing clear matte lacquer."
+        },
+        {
+          "field": "quantity",
+          "query": "site:licheng-china.com side table 100 pieces past orders delivered projects",
+          "scope": "saved supplier records",
+          "checked": [
+            "https://www.licheng-china.com/wholesale-end-side-tables-manufacturer.html"
+          ],
+          "evidence": [],
+          "outcome": "unresolved",
+          "question": "Please provide a past side table order showing 100 pieces."
+        }
+      ]
     },
     {
       "id": "e-reaching",
@@ -96,23 +178,20 @@
         "https://e-reaching.com/",
         "https://e-reaching.com/"
       ],
-      "uncertainties": [
-        "Ask the supplier to confirm the requested material (solid oak).",
-        "Ask the supplier to confirm the requested finish (clear matte lacquer)."
-      ],
+      "uncertainties": [],
       "contact": "https://e-reaching.com/"
     }
   ],
   "reference": "data:image/png;base64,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",
   "drafts": {
-    "licheng": "DRAFT / 询价草稿\nTo / 收件方: Fuzhou Licheng Industrial Co., Ltd.\nDirect contact / 联系方式: sales@licheng-china.com\nReference attachment / 参考附件: reference.png\n\nRequest for quotation | side table | 100 units\nPlease quote production to the attached reference. Visible design: A rectangular tabletop with four straight legs connected by a central support structure.\nDimensions: 450 W x 450 D x 500 H mm. Material: solid oak. Finish: clear matte lacquer.\nOrder: 100 units. Destination: San Diego, CA 92101. Quote currency: USD.\nPlease confirm your factory's legal name, production address, which processes you do in-house,\nand any deviations. Include a comparable product or production photo.\nPlease state sample cost and sample freight separately, MOQ, production lead time in calendar days,\nunit price at this quantity and delivery terms. For DDP, quote the all-in price per unit delivered\nto the destination including duties and fees. Otherwise itemize all remaining freight, duties/taxes,\nclearance and other delivery costs for the entire order. Mark each included charge or unknown explicitly.\nInclude carton dimensions, gross weight and quote validity.\n\n询价 | 边桌 | 100 件\n请按照附件参考图报价。外观：带有中央支撑结构的四个直腿连接的矩形桌面。\n尺寸：450 W x 450 D x 500 H mm。材质：实木橡木（solid oak）。表面处理：透明哑光漆面（clear matte lacquer）。\n数量：100 件。收货地：San Diego, CA 92101。报价币种：USD。\n请确认工厂注册全称、生产地址、自有工序以及与要求不符之处，并提供类似产品或生产照片。\n请分别列出样品费与样品运费、最小起订量、生产周期（自然日）、本数量下的单价和贸易术语。\n如报 DDP，请列明送达上述地点且包含税费和杂费的每件总价。否则请分项列出整单尚需支付的\n运费、关税及税费、清关费和其他配送费用，注明已含、为零或待确认的项目。\n请附上外箱尺寸、毛重及报价有效期。\n",
-    "jlc": "DRAFT / 询价草稿\nTo / 收件方: JL&C Furniture\nDirect contact / 联系方式: https://jlc-f.com/fr/produits/custom-solid-oak-side-table/\nReference attachment / 参考附件: reference.png\n\nRequest for quotation | side table | 100 units\nPlease quote production to the attached reference. Visible design: A rectangular tabletop with four straight legs connected by a central support structure.\nDimensions: 450 W x 450 D x 500 H mm. Material: solid oak. Finish: clear matte lacquer.\nOrder: 100 units. Destination: San Diego, CA 92101. Quote currency: USD.\nPlease confirm your factory's legal name, production address, which processes you do in-house,\nand any deviations. Include a comparable product or production photo.\nPlease state sample cost and sample freight separately, MOQ, production lead time in calendar days,\nunit price at this quantity and delivery terms. For DDP, quote the all-in price per unit delivered\nto the destination including duties and fees. Otherwise itemize all remaining freight, duties/taxes,\nclearance and other delivery costs for the entire order. Mark each included charge or unknown explicitly.\nInclude carton dimensions, gross weight and quote validity.\n\n询价 | 边桌 | 100 件\n请按照附件参考图报价。外观：带有中央支撑结构的四个直腿连接的矩形桌面。\n尺寸：450 W x 450 D x 500 H mm。材质：实木橡木（solid oak）。表面处理：透明哑光漆面（clear matte lacquer）。\n数量：100 件。收货地：San Diego, CA 92101。报价币种：USD。\n请确认工厂注册全称、生产地址、自有工序以及与要求不符之处，并提供类似产品或生产照片。\n请分别列出样品费与样品运费、最小起订量、生产周期（自然日）、本数量下的单价和贸易术语。\n如报 DDP，请列明送达上述地点且包含税费和杂费的每件总价。否则请分项列出整单尚需支付的\n运费、关税及税费、清关费和其他配送费用，注明已含、为零或待确认的项目。\n请附上外箱尺寸、毛重及报价有效期。\n"
+    "licheng": "DRAFT / 询价草稿\nTo / 收件方: Fuzhou Licheng Industrial Co., Ltd.\nDirect contact / 联系方式: sales@licheng-china.com\nReference attachment / 参考附件: reference.png\n\nRequest for quotation | side table | 100 units\nPlease quote production to the attached reference. Visible design: A rectangular tabletop with four straight legs connected by a central support structure.\nDimensions: 450 W x 450 D x 500 H mm. Material: solid oak. Finish: clear matte lacquer.\nOrder: 100 units. Destination: San Diego, CA 92101. Quote currency: USD.\nPlease confirm your factory's legal name, production address, which processes you do in-house,\nand any deviations. Please confirm you can deliver the specified finish and full order quantity.\nPlease provide a past side table order showing solid oak.\nPlease provide a past side table order showing clear matte lacquer.\nPlease provide a past side table order showing 100 pieces.\nPlease state sample cost and sample freight separately, MOQ, production lead time in calendar days,\nunit price at this quantity and delivery terms. For DDP, quote the all-in price per unit delivered\nto the destination including duties and fees. Otherwise itemize all remaining freight, duties/taxes,\nclearance and other delivery costs for the entire order. Mark each included charge or unknown explicitly.\nPlease state the calendar arrival date you can commit to at San Diego, CA 92101 (YYYY-MM-DD), including transit and final delivery.\nInclude carton dimensions, gross weight and quote validity.\n\n询价 | 边桌 | 100 件\n请按照附件参考图报价。外观：带有中央支撑结构的四个直腿连接的矩形桌面。\n尺寸：450 W x 450 D x 500 H mm。材质：实木橡木（solid oak）。表面处理：透明哑光漆面（clear matte lacquer）。\n数量：100 件。收货地：San Diego, CA 92101。报价币种：USD。\n请确认工厂注册全称、生产地址、自有工序以及与要求不符之处。请确认本单所需的表面处理与数量。\n请提供以往生产边桌并满足以下要求的订单实例：实木橡木。\n请提供以往生产边桌并满足以下要求的订单实例：透明哑光漆面。\n请提供以往生产边桌并满足以下要求的订单实例：100 件。\n请分别列出样品费与样品运费、最小起订量、生产周期（自然日）、本数量下的单价和贸易术语。\n如报 DDP，请列明送达上述地点且包含税费和杂费的每件总价。否则请分项列出整单尚需支付的\n运费、关税及税费、清关费和其他配送费用，注明已含、为零或待确认的项目。\n请确认整单送达 San Diego, CA 92101 的到货日期（YYYY-MM-DD），含运输及末端派送。\n请附上外箱尺寸、毛重及报价有效期。\n",
+    "jlc": "DRAFT / 询价草稿\nTo / 收件方: JL&C Furniture\nDirect contact / 联系方式: https://jlc-f.com/fr/produits/custom-solid-oak-side-table/\nReference attachment / 参考附件: reference.png\n\nRequest for quotation | side table | 100 units\nPlease quote production to the attached reference. Visible design: A rectangular tabletop with four straight legs connected by a central support structure.\nDimensions: 450 W x 450 D x 500 H mm. Material: solid oak. Finish: clear matte lacquer.\nOrder: 100 units. Destination: San Diego, CA 92101. Quote currency: USD.\nPlease confirm your factory's legal name, production address, which processes you do in-house,\nand any deviations. Please confirm you can deliver the specified finish and full order quantity.\nPlease provide a past side table order showing clear matte lacquer.\nPlease provide a past side table order showing 100 pieces.\nPlease state sample cost and sample freight separately, MOQ, production lead time in calendar days,\nunit price at this quantity and delivery terms. For DDP, quote the all-in price per unit delivered\nto the destination including duties and fees. Otherwise itemize all remaining freight, duties/taxes,\nclearance and other delivery costs for the entire order. Mark each included charge or unknown explicitly.\nPlease state the calendar arrival date you can commit to at San Diego, CA 92101 (YYYY-MM-DD), including transit and final delivery.\nInclude carton dimensions, gross weight and quote validity.\n\n询价 | 边桌 | 100 件\n请按照附件参考图报价。外观：带有中央支撑结构的四个直腿连接的矩形桌面。\n尺寸：450 W x 450 D x 500 H mm。材质：实木橡木（solid oak）。表面处理：透明哑光漆面（clear matte lacquer）。\n数量：100 件。收货地：San Diego, CA 92101。报价币种：USD。\n请确认工厂注册全称、生产地址、自有工序以及与要求不符之处。请确认本单所需的表面处理与数量。\n请提供以往生产边桌并满足以下要求的订单实例：透明哑光漆面。\n请提供以往生产边桌并满足以下要求的订单实例：100 件。\n请分别列出样品费与样品运费、最小起订量、生产周期（自然日）、本数量下的单价和贸易术语。\n如报 DDP，请列明送达上述地点且包含税费和杂费的每件总价。否则请分项列出整单尚需支付的\n运费、关税及税费、清关费和其他配送费用，注明已含、为零或待确认的项目。\n请确认整单送达 San Diego, CA 92101 的到货日期（YYYY-MM-DD），含运输及末端派送。\n请附上外箱尺寸、毛重及报价有效期。\n"
   },
   "comparison": {
     "version": 1,
     "kind": "quote-comparison",
     "simulation": true,
-    "case_created": "2026-12-01T05:36:52.159092+00:00",
+    "case_created": "2026-12-02T04:48:38.775323+00:00",
     "reference_sha256": "bdb68bdc4307acef4ec83b0ec015882cea6a2d09db739b39521566d09779d3bc",
     "brief": {
       "reference": "reference.png",
@@ -127,6 +206,8 @@
     },
     "rows": [
       {
+        "arrival_date": "2027-03-19",
+        "follow_up": [],
         "sample": "60.00",
         "moq": 80,
         "lead_days": 42,
@@ -142,6 +223,7 @@
           "moq": "80",
           "sample": "60",
           "lead_days": "42",
+          "arrival_date": "2027-03-19",
           "destination": "San Diego, CA 92101",
           "incoterm": "FOB",
           "unit_price": "39",
@@ -161,11 +243,14 @@
           "unit_price": "每件货价 USD 39",
           "freight_total": "整单剩余运费 USD 900",
           "duty_total": "整单剩余关税及税费 USD 250",
-          "other_total": "整单剩余清关及其他费用 USD 150"
+          "other_total": "整单剩余清关及其他费用 USD 150",
+          "arrival_date": "整单承诺于2027年3月19日送达 San Diego, CA 92101"
         },
-        "original_reply": "模拟报价，仅作演示。币种 USD。报价数量 100 件，起订量 80 件。样品费 USD 60，不含样品运费。生产周期 42 个自然日。贸易术语 FOB。每件货价 USD 39。收货地：San Diego, CA 92101。整单剩余运费 USD 900，整单剩余关税及税费 USD 250，整单剩余清关及其他费用 USD 150。"
+        "original_reply": "模拟报价，仅作演示。币种 USD。报价数量 100 件，起订量 80 件。样品费 USD 60，不含样品运费。生产周期 42 个自然日。贸易术语 FOB。每件货价 USD 39。收货地：San Diego, CA 92101。整单剩余运费 USD 900，整单剩余关税及税费 USD 250，整单剩余清关及其他费用 USD 150。整单承诺于2027年3月19日送达 San Diego, CA 92101。A partner lacquer shop applies the clear matte finish for this order. Our factory remains responsible for the delivered price and arrival date."
       },
       {
+        "arrival_date": "2027-03-12",
+        "follow_up": [],
         "sample": "75.00",
         "moq": 50,
         "lead_days": 35,
@@ -181,6 +266,7 @@
           "moq": "50",
           "sample": "75",
           "lead_days": "35",
+          "arrival_date": "2027-03-12",
           "destination": "San Diego, CA 92101",
           "incoterm": "DDP",
           "unit_price": "54.00",
@@ -196,11 +282,12 @@
           "sample": "One sample: USD 75 excluding delivery",
           "lead_days": "Production lead time: 35 calendar days",
           "destination": "DDP San Diego, CA 92101",
-          "incoterm": "DDP San Diego, CA 92101",
           "unit_price": "All-in DDP unit price: USD 54.00 per piece",
-          "ddp_unit": "All-in DDP unit price: USD 54.00 per piece"
+          "ddp_unit": "All-in DDP unit price: USD 54.00 per piece",
+          "incoterm": "DDP San Diego, CA 92101",
+          "arrival_date": "We commit to arrival at San Diego, CA 92101 on 2027-03-12"
         },
-        "original_reply": "SIMULATED EXAMPLE ONLY. Quotation in USD. Order quantity: 100 pieces. Minimum order: 50 pieces. One sample: USD 75 excluding delivery. Production lead time: 35 calendar days. DDP San Diego, CA 92101. All-in DDP unit price: USD 54.00 per piece, duties, freight and fees included."
+        "original_reply": "SIMULATED EXAMPLE ONLY. Quotation in USD. Order quantity: 100 pieces. Minimum order: 50 pieces. One sample: USD 75 excluding delivery. Production lead time: 35 calendar days. DDP San Diego, CA 92101. All-in DDP unit price: USD 54.00 per piece, duties, freight and fees included. We commit to arrival at San Diego, CA 92101 on 2027-03-12."
       }
     ],
     "trace": [
@@ -209,7 +296,7 @@
         "operation": "route",
         "attempt": 1,
         "ok": true,
-        "seconds": 1.008,
+        "seconds": 1.879,
         "proposed": "compare",
         "selected": "compare"
       },
@@ -218,7 +305,7 @@
         "operation": "parse",
         "attempt": 1,
         "ok": true,
-        "seconds": 6.8
+        "seconds": 7.044
       },
       {
         "agent": "analyst",
@@ -228,6 +315,13 @@
         "seconds": 0.0
       }
     ]
+  },
+  "finish_review": {
+    "licheng": {
+      "excerpt": "A partner lacquer shop applies the clear matte finish for this order.",
+      "source": "Simulated supplier reply",
+      "basis": "02de06ed6d31f806a4a0f9c43bd960833823544b8116a6149c70aa0a3ec8fbeb"
+    }
   },
   "warnings": []
 }

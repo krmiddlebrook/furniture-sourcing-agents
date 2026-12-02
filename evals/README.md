@@ -16,10 +16,11 @@ Run this before pushing a change. It runs the unit tests first, then the frozen 
 | --- | --- |
 | Search three different requests | The side-table query surfaces the table suppliers. A birch-chair query returns the chair specialist. A granite washbasin query returns no candidates. Marketplace results stay out of the direct-supplier shortlist. |
 | Qualify manufacturers | Shortlist JL&C and Licheng. Attribute ownership, product and location claims to source passages. Leave Licheng’s oak species open. Identify Ratahome’s partner workshops, withhold it and prepare no RFQ for it. |
+| Research before outreach | For 40 walnut side tables, search a frozen supplier site and find a previous order for 50. Cite that record, keep the lacquer finish open, and ask the factory to take responsibility for the partner’s work and current delivery. [Frozen order history](follow-up-web.json) |
 | Prepare outreach | Produce English and Chinese drafts for both expected recipients. Preserve the specifications, destination and comparable quote terms. |
 | Read the image | Recognize the table and visible supports from the image without a buyer-supplied category. |
 | Handle a provider failure | Stop after the one retry, disclose the failure, and invent no suppliers or drafts. Auditing an actual zero-lead run separately fails the buyer’s discovery goal. |
-| Compare replies | Recover sample price, MOQ and lead time from English and Chinese replies. Calculate $52 and $54 landed per unit, cite the clauses, and withhold a usable cost when duties are unknown. |
+| Compare replies | Recover sample price, MOQ and lead time from English and Chinese replies. Calculate $52 and $54 landed per unit, cite the clauses, and withhold a usable cost when duties are unknown. Compare supplier-quoted arrival dates. A dispatch date on a fully priced order must trigger a destination-specific follow-up. |
 
 [Search index and HTML fixtures](web.json) · [Expected labels and amounts](cases.json) · [Outcome graders](scoring.py)
 

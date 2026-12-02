@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 
 from . import discovery
 from .factories import assess, evaluate, inspect, rfq, translate
+from .research import research_lead
 from .quotes import compare_replies, numeric
 from .runtime import AgentStopped, Budget, route
 
@@ -77,7 +78,7 @@ def assess_batches(budget, model, brief, visual, docs):
     answers, used, batches = [], [], []
     size = 0
     for doc in shortlist(docs, visual, brief):
-        encoded_size = len(json.dumps(doc, ensure_ascii=False))
+        encoded_size = len(json.dumps(doc["sources"], ensure_ascii=False))
         if encoded_size > 14000:
             raise ValueError(
                 f"Trim excerpts for {doc['id']} to under 14000 characters."
@@ -123,9 +124,12 @@ def source_job(path, catalog_path, web, model, router, supplied=None, urls=()):
                         discovery.search,
                         vision["product"] + " " + brief.get("material", ""),
                     )
-                    discovered = list(discovery.candidate_urls(hits, docs))[
-                        : 3 - len(pending)
-                    ]
+                    queued = {host for host, _ in pending}
+                    discovered = [
+                        entry
+                        for entry in discovery.candidate_urls(hits, docs)
+                        if entry[0] not in queued
+                    ][: 3 - len(pending)]
                     pending.extend(discovered)
                     discovery_mode += " + web search"
                     if not discovered:
@@ -173,6 +177,13 @@ def source_job(path, catalog_path, web, model, router, supplied=None, urls=()):
                 warnings.append(
                     f"{skipped} lower-ranked records exceeded this job's assessment budget."
                 )
+        elif worker == "researcher":
+            by_id = {doc["id"]: doc for doc in docs}
+            for match in matches:
+                if match["status"] == "manufacturer lead":
+                    research_lead(
+                        match, by_id[match["id"]], brief, vision["product"], web, budget
+                    )
         elif worker == "writer":
             leads = [m for m in matches if m["status"] == "manufacturer lead"]
             vision = budget.call(worker, "translate", translate, model, brief, vision)
@@ -273,6 +284,18 @@ def sourcing_report(d, drafts):
             lines.append(
                 f"- Insufficient qualifying evidence. [Candidate source]({m['sources'][0]})"
             )
+        for check in m.get("research", []):
+            lines.append(
+                f"- Research ({check['outcome']}, {check['scope']}): {check['query']}"
+            )
+            for e in check["evidence"]:
+                lines.append(f"  - “{e['excerpt']}” ([supplier record]({e['url']})).")
+            if claim := check.get("capacity_claim"):
+                lines.append(
+                    f"  - Stated batch size: “{claim['excerpt']}” ([supplier record]({claim['url']}))."
+                )
+            if check.get("error"):
+                lines.append(f"  - {check['error']}")
         for gap in m["uncertainties"]:
             lines.append(f"- To confirm: {gap}")
         if m["id"] in drafts:
@@ -281,7 +304,7 @@ def sourcing_report(d, drafts):
             )
         lines.append("")
     lines.extend(d["warnings"])
-    return "\n".join(lines) + "\n"
+    return "\n".join(lines).rstrip() + "\n"
 
 
 def comparison_report(c):
@@ -294,8 +317,8 @@ def comparison_report(c):
         f"Target per unit: {b['currency']} {b['target_landed_cost']}. Amounts use each reply's stated currency. "
         "The comparison uses delivered unit prices or adds remaining freight, duties and fees to the goods price. Sample charges are separate. Missing terms require clarification. Confirm the quoted terms with the supplier before ordering.",
         "",
-        "| Supplier | Sample | MOQ | Lead (calendar days) | Landed/unit | Status |",
-        "| --- | ---: | ---: | ---: | ---: | --- |",
+        "| Supplier | Sample | MOQ | Lead (calendar days) | Landed/unit | Arrival at destination | Status |",
+        "| --- | ---: | ---: | ---: | ---: | --- | --- |",
     ]
     for row in c["rows"]:
 
@@ -304,16 +327,17 @@ def comparison_report(c):
 
         lines.append(
             f"| {row['id']} | {val('currency')} {val('sample')} | {val('moq')} | {val('lead_days')} | "
-            f"{val('currency')} {val('landed_unit')} | {row['status']} |"
+            f"{val('currency')} {val('landed_unit')} | {row.get('arrival_date') or 'unconfirmed'} | {row['status']} |"
         )
     for r in c["rows"]:
         lines += ["", f"## {r['id']}", ""]
         if r["issues"]:
             lines.append("Clarify: " + ", ".join(r["issues"]) + ".")
+        lines.extend("- " + q for q in r.get("follow_up", []))
         for k, s in r["quoted_evidence"].items():
             lines.append(f"- {k}: “{s}”")
         if not r["quoted_evidence"] and r["original_reply"] is None:
             lines.append(
                 "Source: user-entered structured terms, preserved in comparison.json."
             )
-    return "\n".join(lines) + "\n"
+    return "\n".join(lines).rstrip() + "\n"

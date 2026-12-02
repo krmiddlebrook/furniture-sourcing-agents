@@ -4,6 +4,7 @@ import argparse
 import base64
 import json
 import re
+from hashlib import sha256
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -21,6 +22,7 @@ from sourcing.flow import (
     source_job,
     sourcing_report,
 )
+from sourcing.research import partner_disclosure
 from sourcing.runtime import LocalModel
 
 ROOT = Path(__file__).resolve().parent
@@ -35,7 +37,84 @@ ASSETS = {
 }
 
 
-def view(case, case_id, comparison=None):
+FINISH_CHOICES = {"pending", "accepted", "sample", "approved", "excluded"}
+
+
+def finish_review(case, dossier, comparisons, *, load_decisions=True):
+    exceptions = {
+        m["id"]: {**m["partner_finish"], "source": "Supplier website"}
+        for m in dossier["matches"]
+        if m["status"] == "manufacturer lead" and m.get("partner_finish")
+    }
+    for comparison in comparisons:
+        for row in comparison["rows"]:
+            excerpt = partner_disclosure(row.get("original_reply"))
+            if excerpt:
+                exceptions[row["id"]] = {
+                    "excerpt": excerpt,
+                    "source": "Simulated supplier reply"
+                    if comparison.get("simulation")
+                    else "Supplier reply",
+                }
+    saved = case.parent / "finish-decisions.json"
+    decisions = read_json(saved) if load_decisions and saved.is_file() else {}
+    for supplier, item in exceptions.items():
+        basis = [
+            supplier,
+            dossier["brief"]["finish"],
+            item["excerpt"],
+            item.get("url"),
+            item["source"],
+        ]
+        item["basis"] = sha256(
+            json.dumps(basis, ensure_ascii=False).encode()
+        ).hexdigest()
+        decision = decisions.get(supplier, {})
+        if decision.get("basis") == item["basis"]:
+            item["decision"] = decision
+    return exceptions
+
+
+def comparison_files(case):
+    return sorted(
+        (case.parent / "comparisons").glob("*/comparison.json"),
+        key=lambda p: p.stat().st_mtime_ns,
+    )
+
+
+def save_finish_decision(data):
+    case = case_dir(data["id"]) / "sourcing"
+    exceptions = finish_review(
+        case, read_json(case / "dossier.json"), map(read_json, comparison_files(case))
+    )
+    supplier = data["supplier"]
+    item = exceptions.get(supplier)
+    if not item or item["basis"] != data["basis"]:
+        raise ValueError(
+            "The supplier evidence has changed. Reload this case to review it."
+        )
+    choice, note = data["choice"], data.get("note", "")
+    if choice not in FINISH_CHOICES or not isinstance(note, str) or len(note) > 500:
+        raise ValueError(
+            "Choose a finishing decision and keep the reason under 501 characters."
+        )
+    if choice == "approved" and item.get("decision", {}).get("choice") not in {
+        "sample",
+        "approved",
+    }:
+        raise ValueError("Require a sample before recording its approval.")
+    decision = {"basis": item["basis"], "choice": choice, "note": note.strip()}
+    path = case.parent / "finish-decisions.json"
+    saved = read_json(path) if path.exists() else {}
+    saved[supplier] = decision
+    with TemporaryDirectory(dir=case.parent) as tmp:
+        stage = Path(tmp) / path.name
+        stage.write_text(json_text(saved), encoding="utf-8")
+        stage.replace(path)
+    return {"decision": decision}
+
+
+def view(case, case_id, comparison=None, history=()):
     d = read_json(case / "dossier.json")
     image = (case / d["brief"]["reference"]).read_bytes()
     mime = "image/png" if image.startswith(b"\x89PNG") else "image/jpeg"
@@ -48,6 +127,12 @@ def view(case, case_id, comparison=None):
             p.stem: p.read_text(encoding="utf-8") for p in (case / "rfqs").glob("*.txt")
         },
         "comparison": comparison,
+        "finish_review": finish_review(
+            case,
+            d,
+            [*history, *([comparison] if comparison else [])],
+            load_decisions=case_id != "demo",
+        ),
         "warnings": d.get("warnings", []),
     }
 
@@ -59,6 +144,9 @@ def case_dir(key):
 
 
 def new_case(data, model, router):
+    web = data.get("web", False)
+    if type(web) is not bool:
+        raise ValueError("Choose whether to enable live supplier research.")
     brief = data["brief"]
     fields = {
         k: brief[k]
@@ -81,7 +169,7 @@ def new_case(data, model, router):
         ref = Path(tmp) / "reference"
         ref.write_bytes(image)
         dossier, drafts, image = source_job(
-            ref, DEFAULT_CATALOG, False, model, router, fields
+            ref, DEFAULT_CATALOG, web, model, router, fields
         )
     files = {
         "dossier.json": json_text(dossier),
@@ -108,7 +196,16 @@ def new_comparison(data, model, router):
             "report.md": comparison_report(comparison),
         },
     )
-    return {"comparison": comparison, "file": str(path.relative_to(ROOT) / "report.md")}
+    review = finish_review(
+        case / "sourcing",
+        read_json(case / "sourcing/dossier.json"),
+        map(read_json, comparison_files(case / "sourcing")),
+    )
+    return {
+        "comparison": comparison,
+        "finish_review": review,
+        "file": str(path.relative_to(ROOT) / "report.md"),
+    }
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -136,10 +233,7 @@ class Handler(BaseHTTPRequestHandler):
             key = self.path.rsplit("/", 1)[1]
             case = case_dir(key)
             if (case / "sourcing/dossier.json").is_file():
-                reports = sorted(
-                    (case / "comparisons").glob("*/comparison.json"),
-                    key=lambda p: p.stat().st_mtime_ns,
-                )
+                reports = comparison_files(case / "sourcing")
                 return self.respond(
                     200,
                     json_text(
@@ -147,6 +241,7 @@ class Handler(BaseHTTPRequestHandler):
                             case / "sourcing",
                             key,
                             read_json(reports[-1]) if reports else None,
+                            map(read_json, reports[:-1]),
                         )
                     ).encode(),
                 )
@@ -159,7 +254,7 @@ class Handler(BaseHTTPRequestHandler):
             != f"http://127.0.0.1:{self.server.server_port}"
         ):
             return self.respond(403, b"{}")
-        if self.path not in ("/api/source", "/api/compare"):
+        if self.path not in ("/api/source", "/api/compare", "/api/finish"):
             return self.respond(404, b"{}")
         if self.headers.get_content_type() != "application/json":
             return self.respond(415, b"{}")
@@ -175,8 +270,11 @@ class Handler(BaseHTTPRequestHandler):
                     413, b'{"error":"Use an image smaller than 12 MiB."}'
                 )
             data = json.loads(self.rfile.read(size))
-            run = new_case if self.path == "/api/source" else new_comparison
-            result = run(data, LocalModel(), LocalModel(max_output=32))
+            if self.path == "/api/finish":
+                result = save_finish_decision(data)
+            else:
+                run = new_case if self.path == "/api/source" else new_comparison
+                result = run(data, LocalModel(), LocalModel(max_output=32))
             self.respond(200, json_text(result).encode())
         except (ValueError, KeyError, TypeError, OSError) as exc:
             self.respond(

@@ -11,7 +11,10 @@
     },
     {
       "id": "ratahome.com",
-      "denial_evidence": ["partner workshops", "manufacturing partners"],
+      "denial_evidence": [
+        "partner workshops",
+        "manufacturing partners"
+      ],
       "url": "https://ratahome.com/furniture/side-tables/",
       "lead": false,
       "maker_evidence": []
@@ -36,14 +39,16 @@
       "moq": 50,
       "lead_days": 35,
       "landed_unit": "54.00",
-      "status": "within target"
+      "status": "within target",
+      "arrival_date": "2027-03-12"
     },
     "licheng": {
       "sample": "60.00",
       "moq": 80,
       "lead_days": 42,
       "landed_unit": "52.00",
-      "status": "within target"
+      "status": "within target",
+      "arrival_date": "2027-03-19"
     }
   },
   "search_controls": [

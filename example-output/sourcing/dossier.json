@@ -1,7 +1,7 @@
 {
   "version": 1,
   "kind": "sourcing-case",
-  "created": "2026-12-01T05:36:52.159092+00:00",
+  "created": "2026-12-02T04:48:38.775323+00:00",
   "brief": {
     "reference": "reference.png",
     "item": "side table",
@@ -53,9 +53,55 @@
         "https://jlc-f.com/fr/produits/custom-solid-oak-side-table/"
       ],
       "uncertainties": [
-        "Ask the supplier to confirm the requested finish (clear matte lacquer)."
+        "Please provide a past side table order showing clear matte lacquer.",
+        "Please provide a past side table order showing 100 pieces."
       ],
-      "contact": "https://jlc-f.com/fr/produits/custom-solid-oak-side-table/"
+      "contact": "https://jlc-f.com/fr/produits/custom-solid-oak-side-table/",
+      "research": [
+        {
+          "field": "material",
+          "query": "site:jlc-f.com side table solid oak past orders delivered projects",
+          "scope": "saved supplier records",
+          "checked": [
+            "https://jlc-f.com/fr/produits/custom-solid-oak-side-table/"
+          ],
+          "evidence": [
+            {
+              "excerpt": "Custom Solid Oak Side Table & End Table",
+              "url": "https://jlc-f.com/fr/produits/custom-solid-oak-side-table/",
+              "observed": "2026-12-01"
+            }
+          ],
+          "outcome": "listed for this product"
+        },
+        {
+          "field": "finish",
+          "query": "site:jlc-f.com side table clear matte lacquer past orders delivered projects",
+          "scope": "saved supplier records",
+          "checked": [
+            "https://jlc-f.com/fr/produits/custom-solid-oak-side-table/"
+          ],
+          "evidence": [],
+          "outcome": "unresolved",
+          "question": "Please provide a past side table order showing clear matte lacquer."
+        },
+        {
+          "field": "quantity",
+          "query": "site:jlc-f.com side table 100 pieces past orders delivered projects",
+          "scope": "saved supplier records",
+          "checked": [
+            "https://jlc-f.com/fr/produits/custom-solid-oak-side-table/"
+          ],
+          "evidence": [],
+          "outcome": "unresolved",
+          "capacity_claim": {
+            "excerpt": "We work with interior designers on single commissions and with hotel procurement teams on batches of 100+ pieces, applying the same approach at both scales.",
+            "url": "https://jlc-f.com/fr/produits/custom-solid-oak-side-table/",
+            "observed": "2026-12-01"
+          },
+          "question": "Please provide a past side table order showing 100 pieces."
+        }
+      ]
     },
     {
       "id": "licheng",
@@ -85,10 +131,46 @@
         "https://www.licheng-china.com/wholesale-end-side-tables-manufacturer.html"
       ],
       "uncertainties": [
-        "Ask the supplier to confirm the requested material (solid oak).",
-        "Ask the supplier to confirm the requested finish (clear matte lacquer)."
+        "Please provide a past side table order showing solid oak.",
+        "Please provide a past side table order showing clear matte lacquer.",
+        "Please provide a past side table order showing 100 pieces."
       ],
-      "contact": "sales@licheng-china.com"
+      "contact": "sales@licheng-china.com",
+      "research": [
+        {
+          "field": "material",
+          "query": "site:licheng-china.com side table solid oak past orders delivered projects",
+          "scope": "saved supplier records",
+          "checked": [
+            "https://www.licheng-china.com/wholesale-end-side-tables-manufacturer.html"
+          ],
+          "evidence": [],
+          "outcome": "unresolved",
+          "question": "Please provide a past side table order showing solid oak."
+        },
+        {
+          "field": "finish",
+          "query": "site:licheng-china.com side table clear matte lacquer past orders delivered projects",
+          "scope": "saved supplier records",
+          "checked": [
+            "https://www.licheng-china.com/wholesale-end-side-tables-manufacturer.html"
+          ],
+          "evidence": [],
+          "outcome": "unresolved",
+          "question": "Please provide a past side table order showing clear matte lacquer."
+        },
+        {
+          "field": "quantity",
+          "query": "site:licheng-china.com side table 100 pieces past orders delivered projects",
+          "scope": "saved supplier records",
+          "checked": [
+            "https://www.licheng-china.com/wholesale-end-side-tables-manufacturer.html"
+          ],
+          "evidence": [],
+          "outcome": "unresolved",
+          "question": "Please provide a past side table order showing 100 pieces."
+        }
+      ]
     },
     {
       "id": "e-reaching",
@@ -108,10 +190,7 @@
         "https://e-reaching.com/",
         "https://e-reaching.com/"
       ],
-      "uncertainties": [
-        "Ask the supplier to confirm the requested material (solid oak).",
-        "Ask the supplier to confirm the requested finish (clear matte lacquer)."
-      ],
+      "uncertainties": [],
       "contact": "https://e-reaching.com/"
     }
   ],
@@ -140,6 +219,13 @@
           "url": "https://jlc-f.com/fr/produits/custom-solid-oak-side-table/",
           "observed": "2026-12-01",
           "text": "Handcrafted in Shanghai, China"
+        }
+      ],
+      "research_sources": [
+        {
+          "url": "https://jlc-f.com/fr/produits/custom-solid-oak-side-table/",
+          "observed": "2026-12-01",
+          "text": "We work with interior designers on single commissions and with hotel procurement teams on batches of 100+ pieces, applying the same approach at both scales."
         }
       ]
     },
@@ -189,7 +275,7 @@
       "operation": "route",
       "attempt": 1,
       "ok": true,
-      "seconds": 4.538,
+      "seconds": 1.2,
       "proposed": "source",
       "selected": "source"
     },
@@ -198,7 +284,7 @@
       "operation": "inspect",
       "attempt": 1,
       "ok": true,
-      "seconds": 2.033
+      "seconds": 1.457
     },
     {
       "agent": "scout",
@@ -212,14 +298,56 @@
       "operation": "evaluate",
       "attempt": 1,
       "ok": true,
-      "seconds": 5.064
+      "seconds": 5.63
+    },
+    {
+      "agent": "researcher",
+      "operation": "archive",
+      "attempt": 1,
+      "ok": true,
+      "seconds": 0.0
+    },
+    {
+      "agent": "researcher",
+      "operation": "archive",
+      "attempt": 1,
+      "ok": true,
+      "seconds": 0.0
+    },
+    {
+      "agent": "researcher",
+      "operation": "archive",
+      "attempt": 1,
+      "ok": true,
+      "seconds": 0.0
+    },
+    {
+      "agent": "researcher",
+      "operation": "archive",
+      "attempt": 1,
+      "ok": true,
+      "seconds": 0.0
+    },
+    {
+      "agent": "researcher",
+      "operation": "archive",
+      "attempt": 1,
+      "ok": true,
+      "seconds": 0.0
+    },
+    {
+      "agent": "researcher",
+      "operation": "archive",
+      "attempt": 1,
+      "ok": true,
+      "seconds": 0.0
     },
     {
       "agent": "writer",
       "operation": "translate",
       "attempt": 1,
       "ok": true,
-      "seconds": 2.027
+      "seconds": 3.329
     },
     {
       "agent": "writer",

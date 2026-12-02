@@ -1,6 +1,7 @@
 """Quote extraction with source spans; deterministic delivered-cost calculations."""
 
 import re
+from datetime import date
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 from .runtime import obj
@@ -12,6 +13,7 @@ FIELDS = (
     "moq",
     "sample",
     "lead_days",
+    "arrival_date",
     "destination",
     "incoterm",
     "unit_price",
@@ -137,6 +139,38 @@ def decode_field(field, clause, destination):
     return numbers[0].replace(",", "")
 
 
+def arrival_from_reply(lines, destination):
+    """Accept one explicit calendar date for arrival at the buyer's destination."""
+    if not destination:
+        return None
+    found = {}
+    for line in lines:
+        if destination.casefold() not in line.casefold() or not re.search(
+            r"\b(?:arriv(?:e|es|al)|deliver(?:ed|y) (?:on|by|date))\b|送达|到货",
+            line,
+            re.I,
+        ):
+            continue
+        if re.search(
+            r"estimate|approx|subject to|tentative|pending|target|cannot|unconfirmed|not |port of|airport|sample|if |预计|暂定|样品|不能|港口|待定",
+            line,
+            re.I,
+        ):
+            continue
+        dates = re.findall(
+            r"(?<!\d)(\d{4})[-年](\d{1,2})[-月](\d{1,2})(?:日)?(?!\d)", line
+        )
+        if len(dates) != 1 or re.search(
+            r"\b(?:dispatch|depart|expires?|valid until)\b|发货|有效期", line, re.I
+        ):
+            continue
+        try:
+            found[date(*map(int, dates[0])).isoformat()] = line
+        except ValueError:
+            continue
+    return next(iter(found.items())) if len(found) == 1 else None
+
+
 def extract(model, items, destination):
     selections = {}
     documents = {}
@@ -171,6 +205,45 @@ def extract(model, items, destination):
                 if value is not None:
                     values[field] = value
                     evidence[field] = line
+        # A standalone DDP address establishes both fields. Recover a missing
+        # label only when the reply contains no competing trade term.
+        trade_terms = {
+            decode_field("incoterm", line, destination)
+            for line in documents[key].values()
+        } - {None}
+        if destination and trade_terms == {"DDP"}:
+            delivery = next(
+                (
+                    line
+                    for line in documents[key].values()
+                    if re.fullmatch(
+                        r"DDP\s+" + re.escape(destination.strip()), line, re.I
+                    )
+                ),
+                None,
+            )
+            if delivery:
+                for field, value in (("incoterm", "DDP"), ("destination", destination)):
+                    if not values[field]:
+                        values[field], evidence[field] = value, delivery
+        arrival = arrival_from_reply(documents[key].values(), destination)
+        if arrival:
+            values["arrival_date"], evidence["arrival_date"] = arrival
+        # A separate caveat about delivery charges can invalidate a DDP price.
+        for line in documents[key].values():
+            if re.search(r"sample|样品", line, re.I):
+                continue
+            if re.search(
+                r"freight|shipping|dut(?:y|ies)|tax|clearance|delivery (?:cost|charge)|fees|运费|税费|清关",
+                line,
+                re.I,
+            ) and re.search(
+                r"exclud|excluding|not included|additional|pending|unknown|to be (?:confirmed|quoted)|另计|不含|待定",
+                line,
+                re.I,
+            ):
+                values["ddp_unit"] = None
+                evidence.pop("ddp_unit", None)
         # A figure quoted in a different currency cannot inherit the primary currency.
         for field, basis in list(evidence.items()):
             if field in {
@@ -228,6 +301,14 @@ def compare(fields, b):
         issues.append("MOQ exceeds requested quantity")
     sample = amount("sample")
     lead = amount("lead_days", True, True)
+    arrival = label("arrival_date")
+    try:
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", arrival):
+            raise ValueError
+        date.fromisoformat(arrival)
+    except ValueError:
+        issues.append("arrival_date")
+        arrival = None
     landed = None
     if terms == "DDP":
         landed = amount("ddp_unit", positive=True)
@@ -256,7 +337,43 @@ def compare(fields, b):
             if landed <= Decimal(str(b["target_landed_cost"]))
             else "above target"
         )
+    follow_up = []
+    dest = b.get("destination") or "the buyer’s delivery address"
+    if any(
+        i in issues
+        for i in (
+            "ddp_unit",
+            "freight_total",
+            "duty_total",
+            "other_total",
+            "unit_price",
+            "incoterm",
+            "destination",
+            "quantity",
+            "currency",
+        )
+    ):
+        follow_up.append(
+            f"Please quote the all-in delivered price in {b['currency']} for {b['quantity']} units to {dest}, including freight, duties, clearance and final delivery."
+        )
+    if not arrival or not same_basis:
+        follow_up.append(
+            f"What calendar date can you commit to for arrival of {b['quantity']} units at {dest}? Please include the destination with the date (YYYY-MM-DD)."
+        )
+    for field, question in (
+        ("moq", "What is the minimum order quantity?"),
+        (
+            "MOQ exceeds requested quantity",
+            f"Can you quote the requested {b['quantity']} units?",
+        ),
+        ("sample", "What is the sample cost?"),
+        ("lead_days", "What is the production lead time in calendar days?"),
+    ):
+        if field in issues:
+            follow_up.append(question)
     return {
+        "arrival_date": arrival if same_basis else None,
+        "follow_up": follow_up,
         "sample": money(sample) if sample is not None else None,
         "moq": int(moq) if moq is not None else None,
         "lead_days": int(lead) if lead else None,

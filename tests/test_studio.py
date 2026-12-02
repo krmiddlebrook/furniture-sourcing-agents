@@ -1,4 +1,6 @@
 import base64
+import json
+from shutil import copytree
 import tempfile
 import unittest
 from pathlib import Path
@@ -47,3 +49,70 @@ class StudioTests(unittest.TestCase):
             self.assertTrue((stored / "report.md").is_file())
             self.assertEqual(result["drafts"], {"jlc": "draft"})
             self.assertIsNone(result["comparison"])
+
+    def test_finish_review_persists_each_choice_and_reopens_for_changed_evidence(self):
+        example = studio.ROOT / "example-output"
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(studio, "CASES", Path(tmp)),
+        ):
+            key = "b" * 32
+            case = studio.case_dir(key) / "sourcing"
+            copytree(example / "sourcing", case)
+            comparison = studio.read_json(example / "comparison/comparison.json")
+            report = case.parent / "comparisons" / "first" / "comparison.json"
+            report.parent.mkdir(parents=True)
+            report.write_text(json.dumps(comparison))
+
+            def review():
+                return studio.view(case, key, comparison)["finish_review"]
+
+            item = review()["licheng"]
+            self.assertEqual(item["source"], "Simulated supplier reply")
+            self.assertNotIn("decision", item)
+            self.assertNotIn("jlc", review())
+            data = dict(
+                id=key,
+                supplier="licheng",
+                basis=item["basis"],
+                note="Match our approved finish.",
+            )
+            with self.assertRaisesRegex(ValueError, "Require a sample"):
+                studio.save_finish_decision(dict(data, choice="approved"))
+            for choice in ("accepted", "excluded", "pending", "sample", "approved"):
+                studio.save_finish_decision(dict(data, choice=choice))
+                self.assertEqual(
+                    review()["licheng"]["decision"],
+                    dict(basis=item["basis"], choice=choice, note=data["note"]),
+                )
+            self.assertNotIn(
+                "decision",
+                studio.view(case, "demo", comparison)["finish_review"]["licheng"],
+            )
+            row = next(r for r in comparison["rows"] if r["id"] == "licheng")
+            row["original_reply"] = (
+                "A different partner finishing shop will finish this order."
+            )
+            report.write_text(json.dumps(comparison))
+            self.assertNotIn("decision", review()["licheng"])
+            with self.assertRaisesRegex(ValueError, "evidence has changed"):
+                studio.save_finish_decision(dict(data, choice="accepted"))
+
+    def test_source_exception_remains_available_without_quotes(self):
+        from sourcing.research import partner_disclosure
+
+        self.assertIsNone(partner_disclosure("We do not use a partner lacquer shop."))
+        claim = {
+            "url": "https://tables.example/project",
+            "excerpt": "A partner lacquer shop applies the finish.",
+        }
+        dossier = {
+            "brief": {"finish": "matte"},
+            "matches": [
+                {"id": "plant", "status": "manufacturer lead", "partner_finish": claim}
+            ],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            review = studio.finish_review(Path(tmp) / "sourcing", dossier, [])
+            self.assertEqual(review["plant"]["url"], claim["url"])
+            self.assertEqual(review["plant"]["source"], "Supplier website")

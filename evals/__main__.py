@@ -122,7 +122,7 @@ def suite(report, model, router, cases, empty):
             d, drafts, _ = source_job(BRIEF, empty, True, model, router)
         s.check(
             "scout.query",
-            len(web.queries) == 1
+            len([q for q in web.queries if not q.startswith("site:")]) == 1
             and {"china", "oak", "side", "table"}
             <= set(web.queries[0].lower().split()),
             "one China oak side-table search",
@@ -130,7 +130,7 @@ def suite(report, model, router, cases, empty):
         )
         s.check(
             "reader.domains",
-            sorted(web.reads) == sorted(p["url"] for p in pages),
+            sorted(web.reads[: len(pages)]) == sorted(p["url"] for p in pages),
             sorted(p["url"] for p in pages),
             web.reads,
         )
@@ -156,7 +156,18 @@ def suite(report, model, router, cases, empty):
                 "id": m["id"],
                 "packet": {
                     "brief": d["brief"],
-                    "sources": [source_text[p["url"]]],
+                    "sources": [
+                        source_text[url]
+                        for url in dict.fromkeys(
+                            [p["url"]]
+                            + [
+                                e["url"]
+                                for c in m.get("research", [])
+                                for e in c["evidence"]
+                            ]
+                        )
+                    ],
+                    "research": m.get("research", []),
                     "status": m["status"],
                     "open_questions": m["uncertainties"],
                     "rfq": drafts.get(m["id"], ""),
@@ -177,6 +188,100 @@ def suite(report, model, router, cases, empty):
                     term,
                     gaps,
                 )
+
+    def follow_up(s):
+        fixture = read_json(HERE / "follow-up-web.json")
+        brief = dict(
+            read_json(BRIEF), item="side table", material="solid walnut", quantity=40
+        )
+        web = FrozenWeb(fixture)
+        # Start with the factory URL. Only follow-up research can retrieve the order record.
+        with web.installed():
+            d, drafts, _ = source_job(
+                ROOT / "examples/reference.png",
+                empty,
+                True,
+                model,
+                router,
+                supplied=brief,
+                urls=(fixture[0]["url"],),
+            )
+        m = next(row for row in d["matches"] if row["id"] == "tables.example")
+        checks = {c["field"]: c for c in m.get("research", [])}
+        draft = drafts.get(m["id"], "")
+        actions = [e["agent"] for e in d["trace"] if e["ok"]]
+        s.check(
+            "research.before-outreach",
+            "researcher" in actions
+            and "writer" in actions
+            and max(i for i, a in enumerate(actions) if a == "researcher")
+            < actions.index("writer"),
+            "follow-up research completed before drafting",
+            actions,
+        )
+        s.check(
+            "research.targeted-search",
+            any(
+                q.startswith("site:tables.example") and "solid walnut" in q
+                for q in web.queries
+            )
+            and fixture[1]["url"] in web.reads,
+            "search for walnut and read the supplier project",
+            web.queries,
+        )
+        for field in ("material", "quantity"):
+            evidence = checks.get(field, {}).get("evidence", [])
+            s.check(
+                "research.previous-order." + field,
+                any(
+                    e.get("url") == fixture[1]["url"]
+                    and e.get("excerpt")
+                    == "We delivered 50 solid walnut side tables for a hotel renovation."
+                    for e in evidence
+                )
+                and not checks[field].get("question"),
+                "cite the previous order and suppress the redundant history request",
+                evidence,
+            )
+        finish = checks.get("finish", {})
+        s.check(
+            "research.unconfirmed-finish",
+            finish.get("outcome") == "unresolved"
+            and finish.get("question")
+            and finish["question"] in draft
+            and any(
+                "clear matte lacquer" in q and q.startswith("site:tables.example")
+                for q in web.queries
+            ),
+            "search first, then ask only about the missing history",
+            finish,
+        )
+        s.check(
+            "research.partner-accountability",
+            "partner_finish" in m
+            and "finishing partner" in draft
+            and "整单价格和到货日期" in draft,
+            "ask the maker to own the complete outsourced finish, price and delivery",
+            m.get("partner_finish"),
+        )
+        s.check(
+            "writer.current-order",
+            "full order quantity" in draft
+            and "arrival date" in draft
+            and "到货日期" in draft,
+            "request a current commitment despite the historical order",
+            draft,
+        )
+        s.check(
+            "research.supplier-isolation",
+            not any(
+                e["url"] == fixture[2]["url"]
+                for c in checks.values()
+                for e in c["evidence"]
+            ),
+            "another supplier cannot resolve the open question",
+            web.reads,
+        )
 
     def outage(s):
         with (
@@ -208,10 +313,10 @@ def suite(report, model, router, cases, empty):
             d["warnings"],
         )
 
-    def quotes(s, incomplete=False):
+    def quotes(s, gap=None):
         dossier = read_json(ROOT / "example-output/sourcing/dossier.json")
         data = read_json(ROOT / "examples/replies.json")
-        if incomplete:
+        if gap == "cost":
             data["replies"] = [
                 {
                     "id": "licheng",
@@ -219,11 +324,34 @@ def suite(report, model, router, cases, empty):
                 }
             ]
             gold = {"licheng": {"landed_unit": None, "status": "needs clarification"}}
+        elif gap == "arrival":
+            reply = data["replies"][0]
+            reply["body"] = (
+                reply["body"].split("We commit to arrival")[0]
+                + "Dispatch from Shanghai on 2027-03-12."
+            )
+            data["replies"] = [reply]
+            gold = {
+                "jlc": {
+                    "landed_unit": "54.00",
+                    "arrival_date": None,
+                    "status": "needs clarification",
+                }
+            }
         else:
             gold = cases["quotes"]
         result = comparison_job(dossier, data, model, router)
         score_route(s, result["trace"], "compare")
         score_quotes(s, result, data["replies"], gold)
+        if gap:
+            follow = result["rows"][0].get("follow_up", [])
+            term = "all-in delivered price" if gap == "cost" else "calendar date"
+            s.check(
+                "analyst.destination-follow-up",
+                any(term in q and dossier["brief"]["destination"] in q for q in follow),
+                "ask for the missing term for this destination",
+                follow,
+            )
 
     def reference(s):
         visual = inspect(model, {}, (ROOT / "examples/reference.png").read_bytes())
@@ -243,9 +371,11 @@ def suite(report, model, router, cases, empty):
     run_case(report, "static-search-controls", retrieval)
     run_case(report, "reference-image", reference)
     run_case(report, "china-factory-discovery", sourcing)
+    run_case(report, "research-before-supplier", follow_up)
     run_case(report, "provider-outage", outage)
     run_case(report, "bilingual-quotes", quotes)
-    run_case(report, "incomplete-landed-cost", lambda s: quotes(s, True))
+    run_case(report, "dispatch-without-arrival", lambda s: quotes(s, "arrival"))
+    run_case(report, "incomplete-landed-cost", lambda s: quotes(s, "cost"))
 
 
 def compare_reports(report, previous):
@@ -331,6 +461,7 @@ def main():
         "inputs": file_hashes(
             [
                 args.cases,
+                HERE / "follow-up-web.json",
                 BRIEF,
                 ROOT / "examples/reference.png",
                 ROOT / "examples/replies.json",

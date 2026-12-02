@@ -5,7 +5,8 @@ from unittest.mock import Mock, call, patch
 
 from sourcing.factories import assess, rfq
 from sourcing.flow import load_brief, source_job
-from sourcing.quotes import compare, decode_field, extract
+from sourcing.quotes import arrival_from_reply, compare, decode_field, extract
+from sourcing.research import research_lead
 from sourcing.runtime import ALLOWED, Budget, route
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -47,6 +48,7 @@ QUOTE = {
     "moq": 50,
     "sample": 75,
     "lead_days": 35,
+    "arrival_date": "2027-03-12",
     "destination": "San Diego, CA",
     "incoterm": "FOB",
     "unit_price": 35,
@@ -177,6 +179,52 @@ class FactoryTests(unittest.TestCase):
         self.assertEqual(row["evidence"]["location"]["excerpt"], address)
         self.assertEqual(row["status"], "unverified")
 
+    def test_research_outage_is_visible_and_does_not_skip_the_rfq(self):
+        match = self.pick()
+        with patch(
+            "sourcing.discovery.search_query", side_effect=OSError("offline")
+        ) as search:
+            research_lead(match, DOC, BRIEF, "side table", True, Budget())
+        self.assertEqual(search.call_count, 2)
+        self.assertTrue(all("error" in c for c in match["research"]))
+        self.assertIn(
+            "Please provide a past", rfq(match, BRIEF, VISION, "reference.png")
+        )
+
+    def test_local_research_resolves_only_supported_history(self):
+        record = {
+            "url": "https://example.org/orders",
+            "observed": "2026-11-01",
+            "text": "We delivered 80 solid walnut side tables for a hotel.",
+        }
+        match = self.pick()
+        doc = dict(
+            DOC,
+            research_sources=[
+                record,
+                dict(
+                    record,
+                    url="https://unrelated.example/o",
+                    text="We delivered 500 clear lacquer side tables.",
+                ),
+            ],
+        )
+        with patch("sourcing.discovery.search_query") as search:
+            research_lead(
+                match,
+                doc,
+                dict(BRIEF, material="solid walnut"),
+                "side table",
+                False,
+                Budget(),
+            )
+        search.assert_not_called()
+        m, f, q = match["research"]
+        self.assertEqual(m["evidence"][0]["url"], record["url"])
+        self.assertNotIn("question", m)
+        self.assertFalse(f["evidence"] or q["evidence"])
+        self.assertIn("100 pieces", q["question"])
+
     def test_bilingual_draft_preserves_specs_and_attachment(self):
         draft = rfq(self.pick(), BRIEF, VISION, "reference.png")
         for term in [
@@ -198,6 +246,57 @@ class QuoteTests(unittest.TestCase):
         row = compare(QUOTE, BRIEF)
         self.assertEqual(row["landed_unit"], "42.00")
         self.assertEqual(row["status"], "within target")
+
+    def test_arrival_requires_an_unambiguous_destination_commitment(self):
+        dest = BRIEF["destination"]
+        for text in (
+            "Dispatch to San Diego, CA on 2027-03-12",
+            "Arrival at Seattle on 2027-03-12",
+            "Estimated arrival at San Diego, CA on 2027-03-12",
+            "Arrival at San Diego, CA on 2027-02-30",
+            "Arrival at San Diego, CA between 2027-03-12 and 2027-03-19",
+            "Sample arrival at San Diego, CA on 2027-03-12",
+        ):
+            self.assertIsNone(arrival_from_reply([text], dest), text)
+        row = compare(dict(QUOTE, arrival_date=None), BRIEF)
+        self.assertEqual(row["landed_unit"], "42.00")
+        self.assertEqual(row["status"], "needs clarification")
+        self.assertIn(dest, row["follow_up"][0])
+        row = compare(dict(QUOTE, destination="Seattle"), BRIEF)
+        self.assertIsNone(row["arrival_date"])
+
+    def test_exact_ddp_address_supplies_both_term_and_destination(self):
+        for address in (BRIEF["destination"], "Seattle", "San Diego, CA port only"):
+            text = "DDP " + address
+            fields, evidence = extract(
+                lambda *a: {"plant": {"incoterm": 1}},
+                [{"id": "plant", "body": text}],
+                BRIEF["destination"],
+            )["plant"]
+            if address == BRIEF["destination"]:
+                self.assertEqual(evidence["destination"], text)
+            else:
+                self.assertIsNone(fields["destination"])
+
+    def test_explicit_ddp_address_recovers_missing_trade_term(self):
+        text = "DDP " + BRIEF["destination"]
+        fields, evidence = extract(
+            lambda *a: {"plant": {"destination": 1}},
+            [{"id": "plant", "body": text}],
+            BRIEF["destination"],
+        )["plant"]
+        self.assertEqual(fields["incoterm"], "DDP")
+        self.assertEqual(evidence["incoterm"], text)
+
+    def test_separate_delivery_fee_caveat_blocks_ddp_offer(self):
+        text = "All-in DDP unit price USD 54 per piece. Final delivery charges pending."
+        fields, evidence = extract(
+            lambda *args: {"plant": {"ddp_unit": 1}},
+            [{"id": "plant", "body": text}],
+            "",
+        )["plant"]
+        self.assertIsNone(fields["ddp_unit"])
+        self.assertNotIn("ddp_unit", evidence)
 
     def test_missing_cost_not_zero_or_usable(self):
         row = compare(dict(QUOTE, duty_total=None), BRIEF)

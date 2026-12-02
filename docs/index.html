@@ -60,7 +60,7 @@
           <p class="sub" id="quote-note"></p>
           <div id="quote-content"></div>
         </section>
-        <p id="notice" role="status"></p>
+        <p id="notice" role="status" tabindex="-1"></p>
       </div>
     </main>
     <dialog id="rfq">
@@ -134,6 +134,7 @@
               accept=".json,application/json"
           /></label>
         </details>
+        <label id="live-option" hidden><input id="live-search" type="checkbox" /> Search live supplier sites using the product, material, finish and quantity</label>
         <div class="actions">
           <button class="primary" id="save-brief" type="submit">
             Download brief</button

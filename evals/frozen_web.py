@@ -25,9 +25,13 @@ class FrozenWeb:
             raise ValueError("Unexpected search provider in frozen eval")
         query = parse_qs(url.query)["q"][0]
         self.queries.append(query)
+        site = re.search(r"(?:^|\s)site:([\w.-]+)", query)
+        query = re.sub(r"(?:^|\s)site:[\w.-]+", "", query)
         words = set(re.findall(r"\w+", query.lower())) - STOP
         hits = []
         for doc in self.docs.values():
+            if site and discovery.domain(doc["url"]) != site[1]:
+                continue
             terms = set(re.findall(r"\w+", doc["title"].lower()))
             score = len(words & terms)
             if score:

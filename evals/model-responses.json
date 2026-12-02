@@ -15,9 +15,16 @@
       {
         "product": "side table",
         "appearance": "A rectangular tabletop with four straight legs connected by a central support structure"
+      },
+      {
+        "product": "side table",
+        "appearance": "A rectangular tabletop with four straight legs connected by a central support structure"
       }
     ],
     "3b7e6d92239c0ba6d8e91782920a4980595f2f15cd6f57c26f3f8e364ebb4584": [
+      {
+        "workflow": "source"
+      },
       {
         "workflow": "source"
       },
@@ -61,7 +68,28 @@
         "material": "实木橡木"
       }
     ],
+    "05450064aecab2a01de31e3c8e1a1168ddefe741bdfd2bb3777ba3b77a27266f": [
+      {
+        "tables.example": {
+          "maker": 1,
+          "product": 1,
+          "intermediary": 0,
+          "location": 2
+        }
+      }
+    ],
+    "1dd5d9e709215fea3d87b592ab6d9228a47a88e92c31bcc44a240d03d8e3dacd": [
+      {
+        "product": "边桌",
+        "appearance": "带有中央支撑结构的四个直腿连接的矩形桌面",
+        "finish": "透明哑光漆面",
+        "material": "实木胡桃木"
+      }
+    ],
     "6b7d22f37402e031ad4e50dfb8aa7f358f6ccb068058c98ae011558596fb602a": [
+      {
+        "workflow": "compare"
+      },
       {
         "workflow": "compare"
       },
@@ -69,7 +97,7 @@
         "workflow": "compare"
       }
     ],
-    "bf81b2b65ed34055535d50d2b2ae73279ed7185028b69ebc2e68255f1126270a": [
+    "7c82def4cdc702442425bdfaad37741cbb2aa84174960a67cef99c216e8ebebd": [
       {
         "jlc": {
           "currency": 2,
@@ -78,12 +106,12 @@
           "sample": 5,
           "lead_days": 6,
           "destination": 7,
-          "incoterm": 7,
+          "incoterm": 10,
           "unit_price": 8,
           "ddp_unit": 8,
           "freight_total": 0,
           "duty_total": 9,
-          "other_total": 10
+          "other_total": 0
         },
         "licheng": {
           "currency": 2,
@@ -98,6 +126,24 @@
           "freight_total": 10,
           "duty_total": 11,
           "other_total": 12
+        }
+      }
+    ],
+    "6caa8f0eaf20658861968c20771e9d7d4bb3b259f9b676a30418719534a1f7cd": [
+      {
+        "jlc": {
+          "currency": 2,
+          "quantity": 3,
+          "moq": 4,
+          "sample": 5,
+          "lead_days": 6,
+          "destination": 7,
+          "incoterm": 8,
+          "unit_price": 8,
+          "ddp_unit": 8,
+          "freight_total": 0,
+          "duty_total": 9,
+          "other_total": 10
         }
       }
     ],

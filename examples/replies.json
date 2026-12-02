@@ -1,7 +1,7 @@
 {
   "simulation": true,
   "replies": [
-    {"id":"jlc","body":"SIMULATED EXAMPLE ONLY. Quotation in USD. Order quantity: 100 pieces. Minimum order: 50 pieces. One sample: USD 75 excluding delivery. Production lead time: 35 calendar days. DDP San Diego, CA 92101. All-in DDP unit price: USD 54.00 per piece, duties, freight and fees included."},
-    {"id":"licheng","body":"模拟报价，仅作演示。币种 USD。报价数量 100 件，起订量 80 件。样品费 USD 60，不含样品运费。生产周期 42 个自然日。贸易术语 FOB。每件货价 USD 39。收货地：San Diego, CA 92101。整单剩余运费 USD 900，整单剩余关税及税费 USD 250，整单剩余清关及其他费用 USD 150。"}
+    {"id":"jlc","body":"SIMULATED EXAMPLE ONLY. Quotation in USD. Order quantity: 100 pieces. Minimum order: 50 pieces. One sample: USD 75 excluding delivery. Production lead time: 35 calendar days. DDP San Diego, CA 92101. All-in DDP unit price: USD 54.00 per piece, duties, freight and fees included. We commit to arrival at San Diego, CA 92101 on 2027-03-12."},
+    {"id":"licheng","body":"模拟报价，仅作演示。币种 USD。报价数量 100 件，起订量 80 件。样品费 USD 60，不含样品运费。生产周期 42 个自然日。贸易术语 FOB。每件货价 USD 39。收货地：San Diego, CA 92101。整单剩余运费 USD 900，整单剩余关税及税费 USD 250，整单剩余清关及其他费用 USD 150。整单承诺于2027年3月19日送达 San Diego, CA 92101。A partner lacquer shop applies the clear matte finish for this order. Our factory remains responsible for the delivered price and arrival date."}
   ]
 }

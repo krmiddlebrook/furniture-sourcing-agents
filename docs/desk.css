@@ -443,3 +443,39 @@ select {
   color: var(--ink);
   width: 100%;
 }
+
+#live-option {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+#live-search {
+  width: auto;
+}
+td details {
+  margin: 0;
+}
+td details p {
+  white-space: normal;
+  min-width: 12rem;
+}
+
+.finish-review {
+  border-left: 3px solid var(--green);
+  background: #f3f5ef;
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+.finish-review blockquote {
+  margin: 0.45rem 0;
+  font-size: 1.05rem;
+}
+.finish-form {
+  display: grid;
+  max-width: 33rem;
+  gap: 0.7rem;
+  margin-top: 0.75rem;
+}
+.finish-form button { justify-self: start; }
+.finish-form textarea { min-height: 3.5rem; }

@@ -33,17 +33,21 @@ def catalog(path):
         if doc["id"] in seen or not doc.get("name") or not doc.get("sources"):
             raise ValueError("Each supplier needs a unique id, name and sources.")
         seen.add(doc["id"])
-        for source in doc["sources"]:
+        for source in [*doc["sources"], *doc.get("research_sources", [])]:
             if not source.get("text") or not domain(source["url"]):
                 raise ValueError("Every excerpt needs text and a public HTTPS source.")
     return docs
 
 
 def search(product):
-    key = os.environ.get("BRAVE_SEARCH_API_KEY")
     query = (
         f"China {product[:160]} furniture custom OEM manufacturer factory production"
     )
+    return search_query(query)
+
+
+def search_query(query):
+    key = os.environ.get("BRAVE_SEARCH_API_KEY")
     if not key:
         if not shutil.which("bdata"):
             raise ValueError(
@@ -149,7 +153,7 @@ def page(url):
         p
         for p in parser.pieces
         if re.search(
-            r"manufactur|factory|trading|resell|production|OEM|custom|China|furniture|table|chair|sofa|cabinet|工厂",
+            r"manufactur|factory|trading|resell|production|OEM|custom|China|furniture|table|chair|sofa|cabinet|shipped|delivered|completed|lacquer|workshop|交付|工厂",
             p,
             re.I,
         )

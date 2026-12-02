@@ -2,7 +2,7 @@
   "version": 1,
   "kind": "quote-comparison",
   "simulation": true,
-  "case_created": "2026-12-01T05:36:52.159092+00:00",
+  "case_created": "2026-12-02T04:48:38.775323+00:00",
   "reference_sha256": "bdb68bdc4307acef4ec83b0ec015882cea6a2d09db739b39521566d09779d3bc",
   "brief": {
     "reference": "reference.png",
@@ -17,6 +17,8 @@
   },
   "rows": [
     {
+      "arrival_date": "2027-03-19",
+      "follow_up": [],
       "sample": "60.00",
       "moq": 80,
       "lead_days": 42,
@@ -32,6 +34,7 @@
         "moq": "80",
         "sample": "60",
         "lead_days": "42",
+        "arrival_date": "2027-03-19",
         "destination": "San Diego, CA 92101",
         "incoterm": "FOB",
         "unit_price": "39",
@@ -51,11 +54,14 @@
         "unit_price": "每件货价 USD 39",
         "freight_total": "整单剩余运费 USD 900",
         "duty_total": "整单剩余关税及税费 USD 250",
-        "other_total": "整单剩余清关及其他费用 USD 150"
+        "other_total": "整单剩余清关及其他费用 USD 150",
+        "arrival_date": "整单承诺于2027年3月19日送达 San Diego, CA 92101"
       },
-      "original_reply": "模拟报价，仅作演示。币种 USD。报价数量 100 件，起订量 80 件。样品费 USD 60，不含样品运费。生产周期 42 个自然日。贸易术语 FOB。每件货价 USD 39。收货地：San Diego, CA 92101。整单剩余运费 USD 900，整单剩余关税及税费 USD 250，整单剩余清关及其他费用 USD 150。"
+      "original_reply": "模拟报价，仅作演示。币种 USD。报价数量 100 件，起订量 80 件。样品费 USD 60，不含样品运费。生产周期 42 个自然日。贸易术语 FOB。每件货价 USD 39。收货地：San Diego, CA 92101。整单剩余运费 USD 900，整单剩余关税及税费 USD 250，整单剩余清关及其他费用 USD 150。整单承诺于2027年3月19日送达 San Diego, CA 92101。A partner lacquer shop applies the clear matte finish for this order. Our factory remains responsible for the delivered price and arrival date."
     },
     {
+      "arrival_date": "2027-03-12",
+      "follow_up": [],
       "sample": "75.00",
       "moq": 50,
       "lead_days": 35,
@@ -71,6 +77,7 @@
         "moq": "50",
         "sample": "75",
         "lead_days": "35",
+        "arrival_date": "2027-03-12",
         "destination": "San Diego, CA 92101",
         "incoterm": "DDP",
         "unit_price": "54.00",
@@ -86,11 +93,12 @@
         "sample": "One sample: USD 75 excluding delivery",
         "lead_days": "Production lead time: 35 calendar days",
         "destination": "DDP San Diego, CA 92101",
-        "incoterm": "DDP San Diego, CA 92101",
         "unit_price": "All-in DDP unit price: USD 54.00 per piece",
-        "ddp_unit": "All-in DDP unit price: USD 54.00 per piece"
+        "ddp_unit": "All-in DDP unit price: USD 54.00 per piece",
+        "incoterm": "DDP San Diego, CA 92101",
+        "arrival_date": "We commit to arrival at San Diego, CA 92101 on 2027-03-12"
       },
-      "original_reply": "SIMULATED EXAMPLE ONLY. Quotation in USD. Order quantity: 100 pieces. Minimum order: 50 pieces. One sample: USD 75 excluding delivery. Production lead time: 35 calendar days. DDP San Diego, CA 92101. All-in DDP unit price: USD 54.00 per piece, duties, freight and fees included."
+      "original_reply": "SIMULATED EXAMPLE ONLY. Quotation in USD. Order quantity: 100 pieces. Minimum order: 50 pieces. One sample: USD 75 excluding delivery. Production lead time: 35 calendar days. DDP San Diego, CA 92101. All-in DDP unit price: USD 54.00 per piece, duties, freight and fees included. We commit to arrival at San Diego, CA 92101 on 2027-03-12."
     }
   ],
   "trace": [
@@ -99,7 +107,7 @@
       "operation": "route",
       "attempt": 1,
       "ok": true,
-      "seconds": 1.008,
+      "seconds": 1.879,
       "proposed": "compare",
       "selected": "compare"
     },
@@ -108,7 +116,7 @@
       "operation": "parse",
       "attempt": 1,
       "ok": true,
-      "seconds": 6.8
+      "seconds": 7.044
     },
     {
       "agent": "analyst",

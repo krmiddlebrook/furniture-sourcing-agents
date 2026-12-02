@@ -11,7 +11,13 @@ Buyer specification: 450 W x 450 D x 500 H mm, clear matte lacquer, 100 pieces. 
 - Maker evidence: “manufactured in-house with no subcontracting at any production stage” ([source](https://jlc-f.com/fr/produits/custom-solid-oak-side-table/)).
 - Product evidence: “Custom Solid Oak Side Table & End Table” ([source](https://jlc-f.com/fr/produits/custom-solid-oak-side-table/)).
 - Location evidence: “Factory-direct from Shanghai” ([source](https://jlc-f.com/fr/produits/custom-solid-oak-side-table/)).
-- To confirm: Ask the supplier to confirm the requested finish (clear matte lacquer).
+- Research (listed for this product, saved supplier records): site:jlc-f.com side table solid oak past orders delivered projects
+  - “Custom Solid Oak Side Table & End Table” ([supplier record](https://jlc-f.com/fr/produits/custom-solid-oak-side-table/)).
+- Research (unresolved, saved supplier records): site:jlc-f.com side table clear matte lacquer past orders delivered projects
+- Research (unresolved, saved supplier records): site:jlc-f.com side table 100 pieces past orders delivered projects
+  - Stated batch size: “We work with interior designers on single commissions and with hotel procurement teams on batches of 100+ pieces, applying the same approach at both scales.” ([supplier record](https://jlc-f.com/fr/produits/custom-solid-oak-side-table/)).
+- To confirm: Please provide a past side table order showing clear matte lacquer.
+- To confirm: Please provide a past side table order showing 100 pieces.
 - [English and Chinese RFQ draft](rfqs/jlc.txt) · Attach [reference.png](reference.png)
 
 ## Fuzhou Licheng Industrial Co., Ltd. | manufacturer lead
@@ -19,12 +25,14 @@ Buyer specification: 450 W x 450 D x 500 H mm, clear matte lacquer, 100 pieces. 
 - Maker evidence: “As a premier side table manufacturer with over 28 years of industry experience” ([source](https://www.licheng-china.com/wholesale-end-side-tables-manufacturer.html)).
 - Product evidence: “Natural Wood Side Table Flat-Pack Export Model NO.：LC25032” ([source](https://www.licheng-china.com/wholesale-end-side-tables-manufacturer.html)).
 - Location evidence: “Fuzhou, Fujian, China” ([source](https://www.licheng-china.com/wholesale-end-side-tables-manufacturer.html)).
-- To confirm: Ask the supplier to confirm the requested material (solid oak).
-- To confirm: Ask the supplier to confirm the requested finish (clear matte lacquer).
+- Research (unresolved, saved supplier records): site:licheng-china.com side table solid oak past orders delivered projects
+- Research (unresolved, saved supplier records): site:licheng-china.com side table clear matte lacquer past orders delivered projects
+- Research (unresolved, saved supplier records): site:licheng-china.com side table 100 pieces past orders delivered projects
+- To confirm: Please provide a past side table order showing solid oak.
+- To confirm: Please provide a past side table order showing clear matte lacquer.
+- To confirm: Please provide a past side table order showing 100 pieces.
 - [English and Chinese RFQ draft](rfqs/licheng.txt) · Attach [reference.png](reference.png)
 
 ## Foshan E-Reaching Trading Co., Ltd. | intermediary
 
 - Intermediary evidence: “China-based furniture sourcing and procurement partner for hotel furniture, custom furniture, cinema seating, lighting and building materials.” ([source](https://e-reaching.com/)).
-- To confirm: Ask the supplier to confirm the requested material (solid oak).
-- To confirm: Ask the supplier to confirm the requested finish (clear matte lacquer).

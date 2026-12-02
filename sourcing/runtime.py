@@ -12,12 +12,13 @@ ALLOWED = {
     "scout": {"catalog", "search"},
     "reader": {"page"},
     "assessor": {"evaluate"},
+    "researcher": {"archive", "search", "page"},
     "writer": {"translate", "draft"},
     "extract": {"parse"},
     "analyst": {"compare"},
 }
 PLANS = {
-    "source": ("vision", "scout", "reader", "assessor", "writer"),
+    "source": ("vision", "scout", "reader", "assessor", "researcher", "writer"),
     "compare": ("extract", "analyst"),
 }
 
