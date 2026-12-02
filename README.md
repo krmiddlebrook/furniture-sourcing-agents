@@ -2,7 +2,7 @@
 
 **[Open Factory Desk, the interactive demo →](https://krmiddlebrook.github.io/furniture-sourcing-agents/)**
 
-The first visit opens **Factory finder**, a short example conversation. Watch the buyer attach a photo, answer the sourcing questions and inspect the resulting leads. Choose **Use my photo** to build your own brief one answer at a time. On GitHub Pages you can download it for local use. In the local app, **Find manufacturers** runs the agents and shows their progress as they work. Open the side-table case, inspect the two factory leads, and download the bilingual RFQ. Under **Quote comparison**, pick a supplier and save your decision with the delivered price, arrival date and evidence. The public demo opens in a browser without an account, API key or model download.
+The first visit opens **Factory finder**, a short example conversation. Press **Send reply** to start, then send the example photo and each suggested answer to reach the factory shortlist. Choose **Use my photo** to build your own brief one answer at a time. On GitHub Pages you can download it for local use. In the local app, **Find manufacturers** runs the agents and shows their progress as they work. Open the side-table case, inspect the two factory leads, and download the bilingual RFQ. Under **Quote comparison**, pick a supplier and save your decision with the delivered price, arrival date and evidence. The public demo opens in a browser without an account, API key or model download.
 
 A retailer wants 100 solid-oak side tables delivered to San Diego for $60 each. They have a reference image, dimensions and a finish in mind. Which factory is worth asking for a quote, and what would the retailer actually pay when the tables arrive?
 

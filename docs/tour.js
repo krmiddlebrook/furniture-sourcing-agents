@@ -125,10 +125,19 @@ function setupFactoryFinder(example, local, openCase) {
   }
   function exampleControls() {
     if (frame === timeline.length) return;
-    const reply = timeline[frame].reply;
-    actions.replaceChildren(action(reply || "Next message", advance, reply ? "primary" : undefined),
+    const next = timeline[frame];
+    const control = next.reply ? action("", () => {
+      if (mode === "example" && timeline[frame] === next) advance();
+    }, "primary chat-reply") : action("Next message", advance);
+    if (next.reply) {
+      control.append(element("small", "Send reply"), element("span", next.reply));
+      if (next.intro) control.classList.add("first-reply");
+    }
+    const keepFocus = actions.contains(document.activeElement);
+    actions.replaceChildren(control,
       action("Use example photo for my brief", () => personal(example.reference, example.brief.reference)));
-    pause.hidden = false;
+    if (keepFocus) control.focus({preventScroll: true});
+    pause.hidden = Boolean(next.reply);
     pause.textContent = paused ? "Play example" : "Pause example";
   }
   function stopClock() {
@@ -138,7 +147,7 @@ function setupFactoryFinder(example, local, openCase) {
   }
   function schedule() {
     stopClock();
-    if (paused || document.hidden || !dialog.open || frame >= timeline.length) return;
+    if (paused || document.hidden || !dialog.open || frame >= timeline.length || timeline[frame].reply) return;
     clockStarted = performance.now();
     timer = setTimeout(advance, remainingMs);
   }
@@ -154,6 +163,9 @@ function setupFactoryFinder(example, local, openCase) {
     exampleControls();
     schedule();
   }
+  function buyerReply(text) {
+    return {reply: text, show: () => message("Buyer", text)};
+  }
   function startExample() {
     version++;
     stopClock();
@@ -168,15 +180,16 @@ function setupFactoryFinder(example, local, openCase) {
     const b = example.brief;
     const stagesInRun = example.source_stages.filter(name => stages[name] && name !== "router");
     timeline = [
-      {show: () => message("Buyer", opening)},
-      {show: () => message("Factory finder", "Welcome. Share a photo and I’ll look for makers with evidence they can build it.")},
-      {reply: "Attach example photo", show: () => attachment(example.reference, "Reference · oak side table")},
+      {show: () => message("Factory finder", "Welcome. What would you like to source? Choose the reply below to start.")},
+      {...buyerReply(opening), intro: true},
+      {show: () => message("Factory finder", "Share a photo and I’ll look for makers with evidence they can build it.")},
+      {reply: "Attach the example side-table photo", show: () => attachment(example.reference, "Reference · oak side table")},
       {show: () => { phase(1); return message("Factory finder", "How many pieces do you need?"); }},
-      {reply: "Reply · " + b.quantity + " tables", show: () => message("Buyer", b.quantity + " tables.")},
+      buyerReply(b.quantity + " tables."),
       {show: () => message("Factory finder", "What material and finish?")},
-      {reply: "Reply · material and finish", show: () => message("Buyer", b.material + ", " + b.finish + ".")},
+      buyerReply(b.material + ", " + b.finish + "."),
       {show: () => message("Factory finder", "And the size, destination and delivered budget?")},
-      {reply: "Reply · size and budget", show: () => message("Buyer", b.dimensions + ". " + b.destination + ". Up to " + money(b.target_landed_cost, b.currency) + " per table.")},
+      buyerReply(b.dimensions + ". " + b.destination + ". Up to " + money(b.target_landed_cost, b.currency) + " per table."),
       {show: () => { phase(2); return message("Factory finder", "I’ll check who makes these directly and what still needs confirmation."); }},
       ...stagesInRun.map((name, index) => ({show: () => {
         if (index === 0) stageList();
