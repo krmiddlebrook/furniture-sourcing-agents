@@ -35,6 +35,10 @@ function setupFactoryFinder(example, local, openCase) {
   const answer = $("chat-answer"), input = $("chat-input"), upload = $("chat-upload");
   const pause = $("chat-pause"), sound = $("tour-sound");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const typing = element("div", undefined, "finder-typing");
+  typing.setAttribute("role", "img");
+  typing.setAttribute("aria-label", "Factory finder is preparing a response");
+  typing.append(element("span"), element("span"), element("span"));
   const greeting = new Audio("./welcome.mp3");
   const seenKey = "factory-desk.chat.v1";
   const opening = "I like this piece. Can you find a factory in China that can make it for me?";
@@ -72,7 +76,7 @@ function setupFactoryFinder(example, local, openCase) {
   function message(who, content) {
     const row = element("div", undefined, "chat-line " + (who === "Buyer" ? "buyer" : "finder"));
     row.append(element("small", who), typeof content === "string" ? element("p", content) : content);
-    log.append(row);
+    log.insertBefore(row, typing.parentNode === log ? typing : null);
     scroll();
     return row;
   }
@@ -156,6 +160,7 @@ function setupFactoryFinder(example, local, openCase) {
     scroll();
   }
   function deliver(data) {
+    typing.remove();
     tasks?.lastElementChild?.classList.remove("working");
     phase(3);
     pause.hidden = true;
@@ -182,6 +187,7 @@ function setupFactoryFinder(example, local, openCase) {
   }
   function clearControls() {
     clearTimeout(timer);
+    typing.remove();
     actions.replaceChildren();
     $("chat-error").textContent = "";
     answer.hidden = true;
@@ -199,6 +205,7 @@ function setupFactoryFinder(example, local, openCase) {
     }, "primary chat-reply") : action("Next message", advance);
     actions.replaceChildren();
     if (next.reply) {
+      typing.remove();
       const send = element("strong", next.intro ? "Send reply to start" : "Send reply", "send-cue");
       const arrow = element("span", "↑");
       arrow.setAttribute("aria-hidden", "true");
@@ -206,14 +213,16 @@ function setupFactoryFinder(example, local, openCase) {
       control.append(element("small", "Your suggested reply"), element("span", next.reply, "reply-text"), send);
       if (next.intro) control.classList.add("first-reply");
       log.append(control);
-      scroll();
     } else {
       actions.append(control);
+      typing.classList.toggle("paused", paused);
+      if (!typing.isConnected) log.append(typing);
     }
     actions.append(action("Use example photo for my brief", () => personal(example.reference, example.brief.reference)));
     if (keepFocus) control.focus({preventScroll: true});
     pause.hidden = Boolean(next.reply);
     pause.textContent = paused ? "Play example" : "Pause example";
+    scroll();
   }
   function stopClock() {
     clearTimeout(timer);
@@ -345,6 +354,9 @@ function setupFactoryFinder(example, local, openCase) {
     clearControls();
     phase(2);
     stageList();
+    typing.classList.remove("paused");
+    log.append(typing);
+    scroll();
     try {
       const data = await runFinder({brief, image:reference.split(",")[1], web}, stage);
       mode = "done";
@@ -354,6 +366,7 @@ function setupFactoryFinder(example, local, openCase) {
         $("notice").replaceChildren(document.createTextNode("Your sourcing case is ready. "), action("Open factory shortlist", () => openCase(data)));
       }
     } catch (error) {
+      typing.remove();
       tasks.lastElementChild?.classList.remove("working");
       message("Factory finder", error.message);
       mode = "retry";
