@@ -567,10 +567,43 @@ body:has(#tour-dialog[open]) { overflow: hidden; }
 .chat-result p:last-child { margin-top: .5rem; }
 .chat-offer > small { display: block; color: var(--muted); margin-bottom: .3rem; }
 .chat-offer > strong { display: block; font: 600 1.2rem/1.3 var(--serif); margin-bottom: .4rem; }
-.offer-evidence { margin-top: .8rem; padding-top: .6rem; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
-.offer-evidence h3 { font-size: 1rem; margin: 0 0 .5rem; }
-.offer-evidence > strong { display: block; margin: .65rem 0 .2rem; }
-.offer-evidence details { margin-top: .6rem; }
+.offer-claim {
+  display: inline;
+  padding: .08em 0;
+  font: inherit;
+  font-weight: 650;
+  color: var(--green);
+  border: 0;
+  border-bottom: 1px dotted currentColor;
+  border-radius: 0;
+}
+.offer-claim span { margin-left: .15em; font: 600 .7em/1 system-ui, sans-serif; vertical-align: super; }
+.offer-evidence {
+  position: relative;
+  margin: .75rem 0 0 .65rem;
+  border: 1px solid #ded6c7;
+  border-radius: .6rem;
+  background: #f7f3ea;
+  overflow-wrap: anywhere;
+}
+.offer-evidence::before {
+  content: "";
+  position: absolute;
+  top: -.55rem;
+  left: -.65rem;
+  width: .55rem;
+  height: 1.6rem;
+  border: dotted #c6baa4;
+  border-width: 0 0 2px 2px;
+  border-bottom-left-radius: .4rem;
+}
+.offer-evidence summary { box-sizing: border-box; width: 100%; padding: .55rem .7rem; }
+.offer-evidence > details { margin: 0 .45rem .45rem; border: 1px solid var(--line); border-radius: .45rem; background: white; }
+.offer-evidence > details > :not(summary) { margin: .3rem .7rem .6rem; }
+.offer-evidence a { display: block; }
+.offer-question { display: flex; align-items: end; gap: .4rem; width: 100%; }
+.offer-question label { flex: 1; min-width: 0; }
+.offer-question input { width: 100%; }
 .finder-tasks { list-style: none; }
 .finder-tasks li { padding: .25rem 0; font-size: .87rem; color: var(--muted); }
 .finder-tasks li::before { content: "•"; color: var(--green); margin-right: .5rem; }

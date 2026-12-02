@@ -110,45 +110,59 @@ function setupFactoryFinder(example, local, openCase) {
       .format(new Date(quote.arrival_date + "T00:00:00Z"));
     const tables = b.quantity + " " + b.material + " " + b.item + (b.quantity === 1 ? "" : "s");
     const result = element("div", undefined, "chat-result chat-offer");
-    result.append(element("small", "Simulated quote"),
-      element("strong", maker.name + " can make your " + tables + "."),
-      element("p", total + " delivered (" + unit + " each), arriving in " + b.destination + " on " + arrival + "."));
+    const evidence = details("Offer details");
+    evidence.className = "offer-evidence";
+    const factory = details("Factory source");
+    for (const record of [maker.evidence.maker, maker.evidence.product].filter(Boolean)) {
+      factory.append(element("blockquote", record.excerpt), sourceLink(record));
+    }
+    if (maker.uncertainties?.length) {
+      const gaps = details("Still to verify");
+      for (const question of maker.uncertainties) gaps.append(element("p", question));
+      factory.append(gaps);
+    }
+    const price = details("Delivered price calculation");
+    price.append(element("p", b.quantity + " × " + unit + " = " + total + " delivered."));
+    appendPriceEvidence(price, quote);
+    price.append(element("p", "Sample charges are separate."));
+    const delivery = details("Arrival commitment");
+    delivery.append(element("blockquote", quote.quoted_evidence.arrival_date));
+    const reply = details("Full simulated supplier reply");
+    reply.append(element("p", quote.original_reply));
+    evidence.append(factory, price, delivery, reply);
+    const finish = data.finish_review?.[maker.id];
+    if (finish) {
+      const finishing = details("Finishing decision");
+      finishing.append(element("blockquote", finish.excerpt), element("p", finishLabels[finish.decision.choice]));
+      evidence.append(finishing);
+    }
+
+    function reveal(card = evidence) {
+      evidence.open = true;
+      card.open = true;
+      const summary = card.querySelector("summary");
+      summary.focus({preventScroll: true});
+      summary.scrollIntoView({block: "start"});
+    }
+    function claim(label, card) {
+      const button = action(label, () => reveal(card), "offer-claim");
+      const icon = element("span", "ⓘ");
+      icon.setAttribute("aria-hidden", "true");
+      button.append(icon);
+      button.setAttribute("aria-label", label + ". Review " + card.firstElementChild.textContent.toLowerCase());
+      return button;
+    }
+    const recommendation = element("strong");
+    recommendation.append(claim(maker.name, factory), " can make your " + tables + ".");
+    const terms = element("p");
+    terms.append(claim(total + " delivered", price), " (" + unit + " each), arriving in " + b.destination + " on ",
+      claim(arrival, delivery), ".");
+    result.append(element("small", "Simulated quote"), recommendation, terms, evidence);
     message("Factory finder", result);
 
-    const evidence = element("section", undefined, "offer-evidence");
-    evidence.id = "offer-evidence";
-    evidence.hidden = true;
-    const heading = element("h3", "Evidence for " + maker.name);
-    heading.tabIndex = -1;
-    evidence.append(heading);
-    if (maker.evidence.maker) {
-      evidence.append(element("strong", "Factory record"), element("blockquote", maker.evidence.maker.excerpt), sourceLink(maker.evidence.maker));
-    }
-    evidence.append(element("strong", "Simulated supplier quote"));
-    const finish = data.finish_review?.[maker.id];
-    if (finish) evidence.append(element("p", finish.excerpt + " " + finishLabels[finish.decision.choice] + "."));
-    appendPriceEvidence(evidence, quote);
-    evidence.append(element("p", quote.quoted_evidence.arrival_date),
-      element("p", b.quantity + " × " + unit + " = " + total + " delivered. Sample charges are separate."));
-    if (quote.original_reply) {
-      const full = details("Read the full simulated reply");
-      full.append(element("p", quote.original_reply));
-      evidence.append(full);
-    }
-    result.append(evidence);
-    const review = action("Review evidence", () => {
-      evidence.hidden = !evidence.hidden;
-      review.setAttribute("aria-expanded", String(!evidence.hidden));
-      review.textContent = evidence.hidden ? "Review evidence" : "Hide evidence";
-      if (evidence.hidden) scroll();
-      else { heading.focus({preventScroll: true}); heading.scrollIntoView({block: "start"}); }
-    });
-    review.setAttribute("aria-controls", evidence.id);
-    review.setAttribute("aria-expanded", "false");
-    const confirm = action("Confirm demo order", () => {
-      evidence.hidden = true;
-      review.setAttribute("aria-expanded", "false");
-      review.textContent = "Review evidence";
+    const review = action("Review evidence", () => reveal());
+    const confirm = action("Yes, submit order", () => {
+      evidence.open = false;
       const receipt = message("Factory finder", "Demo order confirmed with " + maker.name + " for " + tables +
         " at " + total + " delivered to " + b.destination + " on " + arrival + ". This simulation stays in your browser.");
       actions.replaceChildren(review, action("Open factory shortlist", () => { close(); openCase(data); }), action("Replay example", startExample));
@@ -156,7 +170,64 @@ function setupFactoryFinder(example, local, openCase) {
       receipt.focus({preventScroll: true});
       scroll();
     }, "primary");
-    actions.replaceChildren(confirm, review);
+
+    const questions = [
+      {label: "What does a sample cost?", match: /^(?:what does (?:a|the) sample cost|what is the (?:cost of a sample|sample (?:cost|price))|how much (?:is (?:a|the) sample|does (?:a|the) sample cost))$/,
+        text: "One sample costs " + money(quote.sample, quote.currency) + " before sample delivery.", clause: "sample", card: reply},
+      {label: "What is the minimum order?", match: /^(?:what is (?:the |their )?(?:moq|minimum order(?: quantity)?)|how many (?:tables|pieces) (?:do i (?:have|need) to|must i) order)$/,
+        text: "The minimum order is " + quote.moq + " pieces. Your brief is for " + b.quantity + ".", clause: "moq", card: reply},
+      {label: "When would it arrive?", match: /^(?:when (?:would|will|does) (?:it|the order|my order) (?:arrive|get here)|what is the (?:delivery|arrival) date)$/,
+        text: "The quoted arrival in " + b.destination + " is " + arrival + ".", clause: "arrival_date", card: delivery},
+      {label: "What is the delivered price?", match: /^(?:what is the (?:delivered price|landed cost|total cost)|how much is the order|is (?:shipping|freight|delivery) included|does (?:the price|that|it) include (?:shipping|freight|delivery))$/,
+        text: "The delivered price is " + unit + " per table, or " + total + " for " + b.quantity + ".", card: price},
+      {label: "How do we know this is a factory?", match: /^(?:how do (?:we|you|i) know this is a factory|(?:is this|are they) (?:a |the )?(?:direct manufacturer|factory|reseller|middleman))$/,
+        text: maker.name + " describes its production on its own site. The factory record contains its statement and the questions still open.", card: factory},
+    ];
+    function showAnswer(question) {
+      clearControls();
+      const key = question.toLowerCase().replace(/[’']/g, "'").replace(/what's/g, "what is").replace(/[?!.]+$/, "").trim();
+      const topic = questions.find(q => q.match.test(key));
+      const response = element("div", undefined, "chat-result");
+      if (topic) {
+        response.append(element("p", topic.text));
+        if (topic.clause) response.append(element("blockquote", quote.quoted_evidence[topic.clause]));
+        response.append(action("See source", () => reveal(topic.card), "textbutton"));
+      } else {
+        response.append(element("p", "I don’t have a verified answer to that question in this demo. You can check the recorded terms or ask about sample cost, minimum order, delivered price, or arrival."),
+          action("Read the simulated reply", () => reveal(reply), "textbutton"));
+      }
+      const row = message("Factory finder", response);
+      actions.replaceChildren(confirm, review, followUp);
+      row.tabIndex = -1;
+      row.focus({preventScroll: true});
+      scroll();
+    }
+    function respond(question) {
+      timeline.push(buyerReply(question), {show: () => showAnswer(question)});
+      advance();
+    }
+    const followUp = action("Ask a follow-up", () => {
+      const form = element("form", undefined, "offer-question");
+      const label = element("label", "Ask about " + maker.name);
+      const field = element("input");
+      field.required = true;
+      field.maxLength = 280;
+      label.append(field);
+      const send = element("button", "Send question", "primary");
+      form.append(label, send);
+      form.onsubmit = event => {
+        event.preventDefault();
+        if (field.value.trim()) respond(field.value.trim());
+      };
+      const back = action("Back to offer", () => {
+        actions.replaceChildren(confirm, review, followUp);
+        followUp.focus({preventScroll: true});
+        result.scrollIntoView({block: "start"});
+      });
+      actions.replaceChildren(form, ...questions.slice(0, 2).map(q => action(q.label, () => respond(q.label))), back);
+      field.focus();
+    });
+    actions.replaceChildren(confirm, review, followUp);
     scroll();
   }
   function deliver(data) {
