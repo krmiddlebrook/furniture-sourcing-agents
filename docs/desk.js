@@ -634,6 +634,13 @@ async function start() {
       $("notice").textContent =
         "That saved case is unavailable. The bundled example is open.";
   }
+  setupWelcomeTour(() => {
+    if (current.comparison) tab(true);
+    else tab(false);
+    const heading = $(current.comparison ? "quote-title" : "factory-title");
+    heading.tabIndex = -1;
+    heading.focus();
+  }, () => Boolean(current.comparison));
 }
 start().catch((e) => {
   $("loading").textContent =

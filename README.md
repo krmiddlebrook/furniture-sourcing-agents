@@ -2,7 +2,7 @@
 
 **[Open Factory Desk, the interactive demo →](https://krmiddlebrook.github.io/furniture-sourcing-agents/)**
 
-Open the side-table case, inspect the two factory leads, and download the bilingual RFQ. Under **Quote comparison**, pick a supplier and save your decision with the delivered price, arrival date and evidence. The public demo opens in a browser without an account, API key or model download.
+The first visit opens a 24-second buyer tour. Replay it from **Quick tour**. Open the side-table case, inspect the two factory leads, and download the bilingual RFQ. Under **Quote comparison**, pick a supplier and save your decision with the delivered price, arrival date and evidence. The public demo opens in a browser without an account, API key or model download.
 
 A retailer wants 100 solid-oak side tables delivered to San Diego for $60 each. They have a reference image, dimensions and a finish in mind. Which factory is worth asking for a quote, and what would the retailer actually pay when the tables arrive?
 

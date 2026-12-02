@@ -31,6 +31,10 @@ CASES = ROOT / "runs" / "studio"
 WORKER = Lock()
 ASSETS = {
     "/": ("index.html", "text/html; charset=utf-8"),
+    "/tour.js": ("tour.js", "text/javascript"),
+    "/tour.mp4": ("tour.mp4", "video/mp4"),
+    "/tour-frames.jpg": ("tour-frames.jpg", "image/jpeg"),
+    "/welcome.mp3": ("welcome.mp3", "audio/mpeg"),
     "/desk.js": ("desk.js", "text/javascript"),
     "/desk.css": ("desk.css", "text/css"),
     "/demo.json": ("demo.json", "application/json"),

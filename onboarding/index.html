@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Factory Desk welcome tour illustrations</title>
+<style>
+@font-face{font-family:"Desk Serif";src:local("Baskerville"),local("Georgia");font-weight:400;font-style:normal}
+*{box-sizing:border-box}body{margin:0}
+#tour{position:relative;overflow:hidden;width:720px;height:360px;background:#e7e9df;color:#202e28;font:23px/1.25 "Avenir Next",Arial,sans-serif}
+.scene{position:absolute;inset:0;padding:28px 38px;display:flex;align-items:center;justify-content:center;background-color:#e7e9df;background-image:linear-gradient(#52674c0c 1px,transparent 1px),linear-gradient(90deg,#52674c0c 1px,transparent 1px);background-size:24px 24px}
+.paper{width:100%;background:#faf9f4;border:1px solid #c6cdbd;box-shadow:4px 6px 0 #cbd1c2;padding:24px 30px}
+label{display:block;color:#46594e;font-size:21px;font-weight:600}h2,p,blockquote{margin:0}h2,.price{font:normal 44px/1.05 "Desk Serif",Georgia,serif;color:#173e32}
+.brief{display:flex;align-items:center;gap:22px}.brief img{object-fit:contain;width:220px;height:205px;mix-blend-mode:multiply}.brief h2{margin:8px 0 14px}.budget{margin-top:10px;color:#784725}
+.proof blockquote{font:34px/1.12 "Desk Serif",Georgia,serif;margin:15px 0 16px}.citation{display:inline-block;border-bottom:2px solid #a75f32;color:#173e32;font-size:21px}
+.letter{border-top:6px solid #173e32}.letter p{padding:12px 0 0}.letter .zh{margin-top:12px;border-top:1px solid #cbd1c5;color:#173e32}
+.quotes{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%}.quote{padding:23px 18px}.price{font-size:65px;margin:12px 0 6px}.quote small{font-size:21px;color:#46594e}.quote:last-child{border-top:4px solid #a75f32}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script></head>
+<body><main id="tour" data-composition-id="tour" data-start="0" data-duration="24" data-width="720" data-height="360">
+<section id="brief" class="clip scene" data-start="0" data-duration="6" data-track-index="1"><div class="paper brief"><img src="reference.png" alt=""><div><label>Buyer’s brief</label><h2>Oak side table</h2><p>100 pieces<br>Clear matte lacquer</p><p class="budget">$60 delivered / table</p></div></div></section>
+<section id="source" class="clip scene" data-start="6" data-duration="6" data-track-index="1"><div class="paper proof"><label>JL&amp;C Furniture · Factory listing</label><blockquote>“manufactured in-house with no subcontracting at any production stage”</blockquote><span class="citation">jlc-f.com · Supplier’s own words</span></div></section>
+<section id="letter" class="clip scene" data-start="12" data-duration="6" data-track-index="1"><div class="paper letter"><label>Request for quote · 100 tables</label><p>What is your delivered price and arrival date in San Diego?</p><p lang="zh-Hans" class="zh">请问送到圣地亚哥的价格是多少？<br>预计何时到货？</p></div></section>
+<section id="quotes" class="clip scene" data-start="18" data-duration="6" data-track-index="1"><div class="quotes"><div class="paper quote"><label>JL&amp;C</label><div class="price">$54</div><p>March 12 arrival</p><small>Delivered / table</small></div><div class="paper quote"><label>Licheng</label><div class="price">$52</div><p>March 19 arrival</p><small>Review partner finish</small></div></div></section>
+</main><script>
+const tl=gsap.timeline({paused:true});
+tl.from(".brief img",{x:-20,duration:.55,ease:"power2.out"},0)
+  .from(".brief label, .brief h2, .brief p",{y:8,opacity:.1,stagger:.09,duration:.4},.05)
+  .from(".proof",{y:16,rotation:-1.2,duration:.45},6)
+  .from(".citation",{x:-12,opacity:0,duration:.45},6.55)
+  .from(".letter",{x:18,duration:.5},12)
+  .from(".zh",{y:12,opacity:0,duration:.4},12.55)
+  .from(".quote",{y:18,rotation:-1,stagger:.16,duration:.45},18);
+window.__timelines=window.__timelines||{};window.__timelines.tour=tl;
+</script></body></html>
