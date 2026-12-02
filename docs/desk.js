@@ -478,7 +478,7 @@ function show(data) {
   }
   const b = data.brief;
   const name =
-    [b.material, b.item].filter(Boolean).join(" ") || "Furniture brief";
+    [b.material, b.item || data.product].filter(Boolean).join(" ") || "Furniture brief";
   $("title").textContent = name[0].toUpperCase() + name.slice(1);
   $("case-label").textContent =
     data.id === "demo" ? "Example sourcing case" : "Your local case";
@@ -625,7 +625,8 @@ async function start() {
       local = false;
     }
   }
-  show(await demo.json());
+  const example = await demo.json();
+  show(example);
   const saved = /^#case=([a-f0-9]{32})$/.exec(location.hash);
   if (local && saved) {
     const response = await fetch("./api/cases/" + saved[1]);
@@ -634,13 +635,15 @@ async function start() {
       $("notice").textContent =
         "That saved case is unavailable. The bundled example is open.";
   }
-  setupWelcomeTour(() => {
-    if (current.comparison) tab(true);
-    else tab(false);
-    const heading = $(current.comparison ? "quote-title" : "factory-title");
+  setupFactoryFinder(example, local, (data, focus = true) => {
+    show(data);
+    location.hash = data.id === "demo" ? "" : "case=" + data.id;
+    tab(false);
+    if (!focus) return;
+    const heading = $("factory-title");
     heading.tabIndex = -1;
     heading.focus();
-  }, () => Boolean(current.comparison));
+  });
 }
 start().catch((e) => {
   $("loading").textContent =

@@ -124,6 +124,12 @@ def view(case, case_id, comparison=None, history=()):
     mime = "image/png" if image.startswith(b"\x89PNG") else "image/jpeg"
     return {
         "id": case_id,
+        "source_stages": list(
+            dict.fromkeys(
+                event["agent"] for event in d.get("trace", []) if event.get("ok")
+            )
+        ),
+        "product": d.get("visual", {}).get("product", ""),
         "brief": d["brief"],
         "matches": d["matches"],
         "reference": f"data:{mime};base64," + base64.b64encode(image).decode(),
@@ -147,7 +153,7 @@ def case_dir(key):
     return CASES / key
 
 
-def new_case(data, model, router):
+def new_case(data, model, router, *, progress=None):
     web = data.get("web", False)
     if type(web) is not bool:
         raise ValueError("Choose whether to enable live supplier research.")
@@ -173,7 +179,13 @@ def new_case(data, model, router):
         ref = Path(tmp) / "reference"
         ref.write_bytes(image)
         dossier, drafts, image = source_job(
-            ref, DEFAULT_CATALOG, web, model, router, fields
+            ref,
+            DEFAULT_CATALOG,
+            web,
+            model,
+            router,
+            fields,
+            progress=progress,
         )
     files = {
         "dossier.json": json_text(dossier),
@@ -221,6 +233,32 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
         self.wfile.write(body)
+
+    def stream_source(self, data):
+        self.send_response(200)
+        self.send_header("Content-Type", "application/x-ndjson")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+
+        def emit(event):
+            self.wfile.write((json.dumps(event, ensure_ascii=False) + "\n").encode())
+            self.wfile.flush()
+
+        try:
+            case = new_case(
+                data,
+                LocalModel(),
+                LocalModel(max_output=32),
+                progress=lambda stage: emit({"stage": stage}),
+            )
+            emit({"case": case})
+        except (BrokenPipeError, ConnectionResetError):
+            return
+        except (ValueError, KeyError, TypeError, OSError) as exc:
+            try:
+                emit({"error": str(exc)})
+            except (BrokenPipeError, ConnectionResetError):
+                pass
 
     def host_ok(self):
         return self.headers.get("Host") == f"127.0.0.1:{self.server.server_port}"
@@ -274,6 +312,11 @@ class Handler(BaseHTTPRequestHandler):
                     413, b'{"error":"Use an image smaller than 12 MiB."}'
                 )
             data = json.loads(self.rfile.read(size))
+            if (
+                self.path == "/api/source"
+                and self.headers.get("Accept") == "application/x-ndjson"
+            ):
+                return self.stream_source(data)
             if self.path == "/api/finish":
                 result = save_finish_decision(data)
             else:

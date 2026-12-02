@@ -1,178 +1,327 @@
 "use strict";
 
-// The film and stills show the bundled order, including when replayed from a private case.
-function setupWelcomeTour(enterCase, hasQuotes) {
-  const get = (id) => document.getElementById(id);
-  const dialog = get("tour-dialog");
-  const film = get("tour-film");
-  const opener = get("open-tour");
-  const next = get("tour-next");
-  const back = get("tour-back");
-  const play = get("tour-play");
-  const sound = get("tour-sound");
-  const steps = [...dialog.querySelectorAll(".tour-steps button")];
-  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-  const greeting = new Audio();
-  greeting.preload = "none";
-  greeting.src = "./welcome.mp3";
-  const scenes = [
-    ["I want to buy furniture directly from a factory in China.",
-      "Add your photo, size, finish, quantity and budget to compare factory prices and delivery dates.",
-      "Example brief · 100 solid-oak tables"],
-    ["Show me who actually makes it.",
-      "In Factory shortlist, open “Inspect evidence” to read the supplier’s claim and see what still needs confirmation.",
-      "Supplier evidence · JL&C’s published factory claim"],
-    ["Help me ask for a quote in Mandarin.",
-      "Choose “Review bilingual RFQ.” Check the English and Chinese, then download the draft to send directly to the factory.",
-      "Example inquiry · Delivered price and arrival date"],
-    ["Which offer works for my order?",
-      "Expand a price or arrival date to read the reply. Accept partner finishing, require a sample, or exclude the factory.",
-      "Simulated replies · San Diego delivery"],
+// Keep /api/source a single job. Each newline is a real worker transition or the saved case.
+async function runFinder(payload, onStage) {
+  const response = await fetch("./api/source", {
+    method: "POST",
+    headers: {"Content-Type": "application/json", Accept: "application/x-ndjson"},
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok) throw Error((await response.json()).error || "Unable to start research.");
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let result;
+  while (true) {
+    const {done, value} = await reader.read();
+    buffer += decoder.decode(value, {stream: !done});
+    const lines = buffer.split("\n");
+    buffer = lines.pop();
+    for (const line of lines) {
+      if (!line) continue;
+      const event = JSON.parse(line);
+      if (event.error) throw Error(event.error);
+      if (event.stage) onStage(event.stage);
+      if (event.case) result = event.case;
+    }
+    if (done) break;
+  }
+  if (!result) throw Error("The connection ended before a case was returned. Try the brief again.");
+  return result;
+}
+
+function setupFactoryFinder(example, local, openCase) {
+  const dialog = $("tour-dialog"), log = $("chat-log"), actions = $("chat-actions");
+  const answer = $("chat-answer"), input = $("chat-input"), upload = $("chat-upload");
+  const pause = $("chat-pause"), sound = $("tour-sound");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const greeting = new Audio("./welcome.mp3");
+  const seenKey = "factory-desk.chat.v1";
+  const opening = "I like this piece. Can you find a factory in China that can make it for me?";
+  const prompts = [
+    ["quantity", "How many pieces do you need?", "e.g. 100"],
+    ["material", "What material should the factory use?", "e.g. solid oak"],
+    ["dimensions", "What dimensions should it be? Include the units.", "e.g. 450 × 450 × 500 mm"],
+    ["finish", "What finish do you want?", "e.g. clear matte lacquer"],
+    ["destination", "Where should the order arrive?", "City and postal code"],
+    ["currency", "Which currency should factories quote in?", "USD"],
+    ["target_landed_cost", "What is your delivered budget per piece?", "e.g. 60"],
   ];
-  const seenKey = "factory-desk.welcome.v1";
-  const stepMs = 6000;
-  let step = 0;
-  let elapsed = 0;
-  let started = 0;
-  let timer;
-  let playing = true;
-  let finished = false;
+  const stages = {
+    router: "Assigning the brief to the sourcing agents",
+    vision: "Reading the reference image",
+    scout: "Looking for potential manufacturers",
+    reader: "Reading supplier pages",
+    assessor: "Checking factory, product and location evidence",
+    researcher: "Researching open questions about production",
+    writer: "Preparing English and Chinese quote requests",
+  };
+  let mode, brief, reference, filename, question, timeline, frame, timer, paused, tasks;
+  let web = false;
+  let version = 0;
 
-  function freezeClock() {
-    clearTimeout(timer);
-    if (started) elapsed = Math.min(stepMs, elapsed + performance.now() - started);
-    started = 0;
-    film.pause();
-  }
-
-  function runClock() {
-    if (!playing || document.hidden || !dialog.open) return;
-    started = performance.now();
-    timer = setTimeout(() => {
-      if (step < scenes.length - 1) selectStep(step + 1);
-      else {
-        freezeClock();
-        playing = false;
-        finished = true;
-        play.textContent = "Replay tour";
-      }
-    }, Math.max(0, stepMs - elapsed));
-  }
-
-  function syncFilm() {
-    // The still is always available during loading, seeking and reduced-motion playback.
-    film.hidden = true;
-    if (!dialog.open || document.hidden || reducedMotion.matches || film.readyState < 1) return;
-    const offset = elapsed + (started ? performance.now() - started : 0);
-    const position = (step * stepMs + Math.min(stepMs - 60, offset)) / 1000;
-    if (Math.abs(film.currentTime - position) > 0.08) film.currentTime = position;
-    if (!film.seeking && film.readyState >= 2) film.hidden = false;
-    if (playing) film.play().catch(() => { film.hidden = true; });
-  }
-
-  function selectStep(index) {
-    freezeClock();
-    step = index;
-    elapsed = 0;
-    finished = false;
-    const [title, text, caption] = scenes[index];
-    get("tour-title").textContent = title;
-    get("tour-text").textContent = text;
-    get("tour-caption").textContent = caption;
-    get("tour-art").setAttribute("aria-label", [
-      "A side table with a $60 delivered budget per unit and a clear matte finish.",
-      "JL&C states that it manufactures in-house without subcontracting at any production stage.",
-      "A request for the delivered price and arrival date in San Diego, written in English and Chinese.",
-      "Simulated offers: JL&C, $54 per table arriving March 12. Licheng, $52 arriving March 19 with partner finishing to review.",
-    ][index]);
-    get("tour-art").style.backgroundPosition =
-      (index % 2 ? "100%" : "0%") + " " + (index > 1 ? "100%" : "0%");
-    steps.forEach((button, i) => {
-      if (i === index) button.setAttribute("aria-current", "step");
-      else button.removeAttribute("aria-current");
+  function phase(index) {
+    dialog.querySelectorAll(".finder-steps li").forEach((li, i) => {
+      if (i === index) li.setAttribute("aria-current", "step");
+      else li.removeAttribute("aria-current");
     });
-    next.textContent = index < 3 ? "Next" : hasQuotes() ? "Compare offers" : "See factory shortlist";
-    back.disabled = index === 0;
-    play.textContent = playing ? "Pause tour" : "Play tour";
-    runClock();
-    syncFilm();
   }
-
+  function scroll() { log.scrollTop = log.scrollHeight; }
+  function message(who, content) {
+    const row = element("div", undefined, "chat-line " + (who === "Buyer" ? "buyer" : "finder"));
+    row.append(element("small", who), typeof content === "string" ? element("p", content) : content);
+    log.append(row);
+    scroll();
+  }
+  function attachment(src, name) {
+    const box = element("figure", undefined, "chat-photo");
+    const image = element("img");
+    image.alt = "Buyer's furniture reference";
+    image.src = src;
+    image.onload = scroll;
+    box.append(image, element("figcaption", name));
+    message("Buyer", box);
+  }
+  function stageList() {
+    tasks = element("ol", undefined, "finder-tasks");
+    message("Factory finder", tasks);
+  }
+  function stage(name) {
+    if (!stages[name]) return;
+    if (tasks.lastElementChild) tasks.lastElementChild.classList.remove("working");
+    tasks.append(element("li", stages[name], "working"));
+    scroll();
+  }
+  function deliver(data) {
+    tasks.lastElementChild?.classList.remove("working");
+    phase(3);
+    const leads = data.matches.filter(m => m.status === "manufacturer lead");
+    const result = element("div", undefined, "chat-result");
+    result.append(element("strong", leads.length + (leads.length === 1 ? " factory lead" : " factory leads")));
+    result.append(element("p", data.matches.length + " suppliers reviewed · " + Object.keys(data.drafts).length + " bilingual RFQ drafts"));
+    if (leads.length) {
+      const lead = leads[0];
+      result.append(element("p", lead.name));
+      if (lead.evidence.maker) result.append(element("blockquote", lead.evidence.maker.excerpt), sourceLink(lead.evidence.maker));
+      result.append(element("p", "Open the shortlist to check sources and review each bilingual RFQ."));
+    } else result.append(element("p", "Open the case to review the candidates and missing evidence."));
+    message("Factory finder", result);
+    actions.replaceChildren(action("Open factory shortlist", () => { close(); openCase(data); }, "primary"));
+    pause.hidden = true;
+    if (mode === "example") actions.append(action("Replay example", startExample));
+  }
+  function clearControls() {
+    clearTimeout(timer);
+    actions.replaceChildren();
+    $("chat-error").textContent = "";
+    answer.hidden = true;
+    pause.hidden = true;
+    $("chat-upload-label").hidden = true;
+  }
+  function exampleControls() {
+    if (frame === timeline.length) return;
+    const reply = {
+      0: "Attach example photo",
+      2: "Reply · " + example.brief.quantity + " tables",
+      3: "Reply · material and finish",
+      4: "Reply · size and budget",
+    }[frame];
+    actions.replaceChildren(action(reply || "Next message", advance, reply ? "primary" : undefined),
+      action("Use example photo for my brief", () => personal(example.reference, example.brief.reference)));
+    pause.hidden = false;
+    pause.textContent = paused ? "Play example" : "Pause example";
+  }
+  function schedule() {
+    clearTimeout(timer);
+    if (!paused && !document.hidden && dialog.open && frame < timeline.length) timer = setTimeout(advance, 1600);
+  }
+  function advance() {
+    clearTimeout(timer);
+    if (mode !== "example" || frame >= timeline.length) return;
+    timeline[frame++]();
+    exampleControls();
+    schedule();
+  }
+  function startExample() {
+    version++;
+    clearControls();
+    mode = "example";
+    paused = reduced.matches;
+    log.replaceChildren();
+    $("finder-mode").textContent = "Example conversation · recorded run";
+    $("chat-upload-label").hidden = false;
+    phase(0);
+    message("Buyer", opening);
+    message("Factory finder", "Welcome. Share a photo and I’ll look for makers with evidence they can build it.");
+    const b = example.brief;
+    timeline = [
+      () => attachment(example.reference, "Reference · oak side table"),
+      () => { phase(1); message("Factory finder", "How many pieces do you need?"); },
+      () => { message("Buyer", b.quantity + " tables."); message("Factory finder", "What material and finish?"); },
+      () => { message("Buyer", b.material + ", " + b.finish + "."); message("Factory finder", "And the size, destination and delivered budget?"); },
+      () => message("Buyer", b.dimensions + ". " + b.destination + ". Up to " + money(b.target_landed_cost, b.currency) + " per table."),
+      () => { phase(2); message("Factory finder", "I’ll check who makes these directly and what still needs confirmation."); stageList(); },
+      ...example.source_stages.filter(name => stages[name] && name !== "router").map(name => () => stage(name)),
+      () => deliver(example),
+    ];
+    frame = 0;
+    exampleControls();
+    schedule();
+  }
+  function personal(src, name) {
+    version++;
+    clearControls();
+    mode = "brief";
+    reference = src;
+    filename = name;
+    brief = {currency: "USD", reference: name};
+    web = false;
+    question = 0;
+    $("finder-mode").textContent = local ? "Your brief · local research" : "Your brief · saved in this browser tab";
+    drawBrief();
+  }
+  function drawBrief() {
+    clearControls();
+    mode = "brief";
+    phase(1);
+    log.replaceChildren();
+    message("Buyer", opening);
+    attachment(reference, filename);
+    message("Factory finder", local
+      ? "I’ll look for direct manufacturers and check the evidence against your brief."
+      : "Let’s prepare your brief here. You can download it and run the factory search in the local app.");
+    for (let i = 0; i < question; i++) {
+      message("Factory finder", prompts[i][1]);
+      message("Buyer", String(brief[prompts[i][0]]));
+    }
+    if (question === prompts.length) { review(); return; }
+    const [key, prompt, hint] = prompts[question];
+    message("Factory finder", prompt);
+    $("chat-label").textContent = prompt;
+    input.setCustomValidity("");
+    input.type = ["quantity", "target_landed_cost"].includes(key) ? "number" : "text";
+    input.step = key === "quantity" ? "1" : "any";
+    input.min = key === "quantity" ? "1" : "0.01";
+    input.maxLength = key === "currency" ? 3 : 180;
+    input.value = brief[key] ?? "";
+    input.placeholder = hint;
+    answer.hidden = false;
+    if (question) actions.append(action("Previous answer", () => { question--; drawBrief(); }));
+    else $("chat-upload-label").hidden = false;
+    input.focus({preventScroll: true});
+    scroll();
+  }
+  function review() {
+    mode = "review";
+    clearControls();
+    if (local) {
+      message("Factory finder", "Your brief is ready. I can check saved supplier records or search supplier websites as well.");
+      const label = element("label", undefined, "finder-web");
+      const check = element("input");
+      check.type = "checkbox";
+      check.checked = web;
+      check.onchange = () => { web = check.checked; };
+      label.append(check, "Include live supplier web search");
+      actions.append(label, action("Find manufacturers", research, "primary"));
+    } else {
+      message("Factory finder", "Your brief is ready. Download it and the reference image, then open them in Factory Desk on your computer to research this order.");
+      const guide = element("a", "Local setup instructions");
+      guide.href = "https://github.com/krmiddlebrook/furniture-sourcing-agents#set-up-with-a-coding-agent";
+      actions.append(action("Download brief", () => download("brief.json", new Blob([JSON.stringify(brief, null, 2)], {type:"application/json"})), "primary"),
+        action("Download reference image", () => download(filename, reference)), guide, action("See example results", () => { close(); openCase(example); }));
+    }
+    actions.append(action("Edit answers", () => { question = 0; drawBrief(); }));
+    scroll();
+  }
+  async function research() {
+    mode = "running";
+    clearControls();
+    phase(2);
+    stageList();
+    try {
+      const data = await runFinder({brief, image:reference.split(",")[1], web}, stage);
+      mode = "done";
+      openCase(data, false);
+      deliver(data);
+      if (!dialog.open) {
+        $("notice").replaceChildren(document.createTextNode("Your sourcing case is ready. "), action("Open factory shortlist", () => openCase(data)));
+      }
+    } catch (error) {
+      tasks.lastElementChild?.classList.remove("working");
+      message("Factory finder", error.message);
+      mode = "retry";
+      actions.replaceChildren(action("Retry research", research, "primary"), action("Edit answers", () => { question = 0; drawBrief(); }));
+    }
+  }
+  answer.onsubmit = (event) => {
+    event.preventDefault();
+    const key = prompts[question][0];
+    let value = input.value.trim();
+    input.setCustomValidity("");
+    if (key === "currency") {
+      value = value.toUpperCase();
+      if (!/^[A-Z]{3}$/.test(value)) input.setCustomValidity("Use a three-letter currency code, such as USD.");
+    } else if (input.type === "number") {
+      value = Number(value);
+      if (!Number.isFinite(value) || value <= 0 || (key === "quantity" && !Number.isSafeInteger(value))) input.setCustomValidity("Enter a positive amount.");
+    } else if (!value) input.setCustomValidity("Enter an answer to continue.");
+    if (!input.reportValidity()) return;
+    brief[key] = value;
+    question++;
+    drawBrief();
+  };
+  input.oninput = () => input.setCustomValidity("");
+  upload.onclick = () => { if (mode === "example") { paused = true; clearTimeout(timer); exampleControls(); } };
+  upload.onchange = async () => {
+    const file = upload.files[0];
+    if (!file) return;
+    const ticket = ++version;
+    try {
+      if (!["image/png","image/jpeg"].includes(file.type) || file.size > 12 * 1024 * 1024) throw Error("Choose a PNG or JPEG under 12 MiB.");
+      const data = await readImage(file);
+      const image = new Image();
+      image.src = data;
+      await image.decode();
+      if (ticket === version && dialog.open) personal(data, file.name);
+    } catch { $("chat-error").textContent = "Choose a readable PNG or JPEG under 12 MiB."; }
+    upload.value = "";
+  };
+  pause.onclick = () => { paused = !paused; exampleControls(); schedule(); };
   function welcome() {
     greeting.currentTime = 0;
-    greeting.play().catch(() => { sound.textContent = "Hear welcome"; });
+    greeting.play().catch(() => {});
   }
+  sound.onclick = () => { if (greeting.paused) welcome(); else greeting.pause(); };
   greeting.onplay = () => { sound.textContent = "Silence welcome"; };
   greeting.onpause = greeting.onended = () => { sound.textContent = "Hear welcome"; };
-  sound.onclick = () => { if (greeting.paused) welcome(); else greeting.pause(); };
-  film.onloadedmetadata = syncFilm;
-  film.onloadeddata = film.onseeked = () => {
-    film.hidden = reducedMotion.matches || !dialog.open || Math.floor(film.currentTime / 6) !== step;
-  };
-
-  function openTour() {
+  function close() {
+    clearTimeout(timer);
+    greeting.pause();
+    try { localStorage.setItem(seenKey,"seen"); } catch {}
+    dialog.close();
+    $("open-tour").focus();
+  }
+  function open() {
     dialog.showModal();
-    get("tour-welcome").focus();
-    playing = !reducedMotion.matches;
-    if (!film.hasAttribute("src") && !reducedMotion.matches) {
-      film.preload = "auto";
-      film.src = "./tour.mp4";
-      film.load();
+    $("tour-welcome").focus();
+    if (!mode || mode === "example") startExample();
+    else {
+      scroll();
+      if (mode !== "running" && !actions.querySelector("[data-restart]")) {
+        const restart = action("Restart conversation", startExample);
+        restart.dataset.restart = "true";
+        actions.append(restart);
+      }
     }
-    selectStep(0);
     welcome();
   }
-  opener.disabled = false;
-  opener.onclick = openTour;
-  steps.forEach((button, index) => { button.onclick = () => selectStep(index); });
-  back.onclick = () => selectStep(step - 1);
-  next.onclick = () => {
-    if (step < 3) selectStep(step + 1);
-    else closeTour("finish");
-  };
-  play.onclick = () => {
-    if (finished) {
-      playing = true;
-      selectStep(0);
-    } else {
-      freezeClock();
-      playing = !playing;
-      play.textContent = playing ? "Pause tour" : "Play tour";
-      runClock();
-      syncFilm();
-    }
-  };
-  function closeTour(reason) {
-    freezeClock();
-    greeting.pause();
-    try { localStorage.setItem(seenKey, "seen"); } catch { /* Storage is optional. */ }
-    dialog.close(reason);
-    if (reason === "finish") enterCase();
-    else opener.focus();
-  }
-  get("tour-skip").onclick = () => closeTour("skip");
-  dialog.oncancel = (event) => {
-    event.preventDefault();
-    closeTour("skip");
-  };
-  document.addEventListener("visibilitychange", () => {
-    if (!dialog.open) return;
-    if (document.hidden) {
-      freezeClock();
-      greeting.pause();
-    } else {
-      runClock();
-      syncFilm();
-    }
-  });
-  reducedMotion.addEventListener("change", () => {
-    if (!dialog.open || !reducedMotion.matches) return;
-    freezeClock();
-    playing = false;
-    play.textContent = "Play tour";
-    film.hidden = true;
-  });
+  $("open-tour").disabled = false;
+  $("open-tour").onclick = open;
+  $("tour-skip").onclick = close;
+  dialog.oncancel = (event) => { event.preventDefault(); close(); };
+  document.addEventListener("visibilitychange", () => { if (mode === "example") schedule(); });
+  reduced.addEventListener("change", () => { if (reduced.matches && mode === "example") { paused = true; exampleControls(); schedule(); } });
   let seen = false;
-  try { seen = localStorage.getItem(seenKey) === "seen"; } catch { /* Show on this visit. */ }
-  if (!seen) openTour();
+  try { seen = localStorage.getItem(seenKey) === "seen"; } catch {}
+  if (!seen) open();
 }

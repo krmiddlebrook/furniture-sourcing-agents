@@ -1,5 +1,6 @@
 import base64
 import json
+from io import BytesIO
 from shutil import copytree
 import tempfile
 import unittest
@@ -20,6 +21,42 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(studio.read_json(studio.SITE / "demo.json"), expected)
         self.assertTrue(expected["comparison"]["simulation"])
 
+    def test_stream_emits_actual_stages_then_the_saved_case(self):
+        class Stream:
+            def __init__(self):
+                self.wfile = BytesIO()
+
+            def send_response(self, status):
+                self.status = status
+
+            def send_header(self, name, value):
+                pass
+
+            def end_headers(self):
+                pass
+
+        for failure in (False, True):
+            stream = Stream()
+
+            def run(data, model, router, *, progress):
+                progress("scout")
+                self.assertEqual(
+                    json.loads(stream.wfile.getvalue()), {"stage": "scout"}
+                )
+                if failure:
+                    raise ValueError("Research unavailable")
+                return {"id": "saved"}
+
+            with patch.object(studio, "new_case", run):
+                studio.Handler.stream_source(stream, {})
+            events = [json.loads(line) for line in stream.wfile.getvalue().splitlines()]
+            expected = (
+                {"error": "Research unavailable"}
+                if failure
+                else {"case": {"id": "saved"}}
+            )
+            self.assertEqual(events, [{"stage": "scout"}, expected])
+
     def test_saved_cases_require_a_generated_id(self):
         for key in ("demo", "../example-output", "a/b", None):
             with self.assertRaises(ValueError):
@@ -31,7 +68,7 @@ class StudioTests(unittest.TestCase):
         image = (example / "reference.png").read_bytes()
         brief = dict(dossier["brief"], reference="/irrelevant/path.png")
 
-        def source(ref, catalog, web, model, router, supplied):
+        def source(ref, catalog, web, model, router, supplied, *, progress=None):
             self.assertNotIn("reference", supplied)
             self.assertEqual(ref.read_bytes(), image)
             self.assertFalse(web)

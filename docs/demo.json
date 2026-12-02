@@ -1,5 +1,14 @@
 {
   "id": "demo",
+  "source_stages": [
+    "router",
+    "vision",
+    "scout",
+    "assessor",
+    "researcher",
+    "writer"
+  ],
+  "product": "side table",
   "brief": {
     "reference": "reference.png",
     "item": "side table",

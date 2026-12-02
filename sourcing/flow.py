@@ -100,7 +100,9 @@ def assess_batches(budget, model, brief, visual, docs):
     )
 
 
-def source_job(path, catalog_path, web, model, router, supplied=None, urls=()):
+def source_job(
+    path, catalog_path, web, model, router, supplied=None, urls=(), *, progress=None
+):
     brief, image = load_brief(path, supplied)
     budget = Budget()
     warnings = []
@@ -108,7 +110,11 @@ def source_job(path, catalog_path, web, model, router, supplied=None, urls=()):
     if len(urls) > 3:
         raise ValueError("The page reader can read up to three source URLs per job.")
     pending = [(discovery.domain(url), url) for url in urls]
+    if progress:
+        progress("router")
     for worker in route(budget, "source", router):
+        if progress and (worker != "reader" or pending):
+            progress(worker)
         if worker == "vision":
             vision = budget.call(worker, "inspect", inspect, model, brief, image)
             vision["appearance"] = vision["appearance"].rstrip("., ")

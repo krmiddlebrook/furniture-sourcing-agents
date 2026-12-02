@@ -18,7 +18,7 @@
         <nav>
           <a href="https://github.com/krmiddlebrook/furniture-sourcing-agents"
             >GitHub ↗</a
-          ><button class="tour-link" id="open-tour" disabled>Quick tour</button
+          ><button class="tour-link" id="open-tour" disabled>Factory finder</button
           ><button class="light" id="adapt" disabled>Adapt this brief</button>
         </nav>
       </div>
@@ -67,32 +67,17 @@
     </main>
     <dialog id="tour-dialog" aria-labelledby="tour-welcome">
       <div class="tour-head">
-        <h2 id="tour-welcome" tabindex="-1">Welcome.</h2>
-        <button type="button" id="tour-skip">Skip tour</button>
+        <div><p id="finder-mode">Example conversation</p><h2 id="tour-welcome" tabindex="-1">Factory finder</h2></div>
+        <button type="button" id="tour-skip" aria-label="Close factory finder">Close</button>
       </div>
-      <div class="tour-body">
-        <ol class="tour-steps" aria-label="Tour steps">
-          <li><button type="button">1 · Brief</button></li>
-          <li><button type="button">2 · Factory</button></li>
-          <li><button type="button">3 · Quote</button></li>
-          <li><button type="button">4 · Decide</button></li>
-        </ol>
-        <figure class="tour-figure">
-          <div id="tour-art" role="img"><video id="tour-film" muted playsinline preload="none" aria-hidden="true"></video></div>
-          <figcaption id="tour-caption"></figcaption>
-        </figure>
-        <div id="tour-copy" aria-live="polite" aria-atomic="true">
-          <h3 id="tour-title"></h3><p id="tour-text"></p>
-        </div>
-        <div class="tour-actions">
-          <button type="button" id="tour-back">Back</button>
-          <button type="button" class="primary" id="tour-next">Next</button>
-        </div>
-        <div class="tour-transport">
-          <button type="button" id="tour-play">Pause tour</button>
-          <span>24 sec</span>
-          <button type="button" id="tour-sound">Hear welcome</button>
-        </div>
+      <ol class="finder-steps" aria-label="Sourcing steps"><li>1 · Photo</li><li>2 · Brief</li><li>3 · Research</li><li>4 · Leads</li></ol>
+      <div id="chat-log" role="log" aria-label="Sourcing conversation" aria-live="polite" aria-relevant="additions"></div>
+      <div class="finder-footer">
+        <form id="chat-answer" hidden><label id="chat-label" for="chat-input"></label><div><input id="chat-input" required autocomplete="off"><button class="primary">Send</button></div></form>
+        <div id="chat-actions" class="actions"></div>
+        <label id="chat-upload-label">Use my photo<input id="chat-upload" type="file" accept="image/png,image/jpeg"></label>
+        <p id="chat-error" role="status"></p>
+        <div class="chat-tools"><button type="button" id="chat-pause">Pause example</button><button type="button" id="tour-sound">Hear welcome</button></div>
       </div>
     </dialog>
     <dialog id="rfq">
