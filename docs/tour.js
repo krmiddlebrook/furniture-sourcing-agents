@@ -40,7 +40,6 @@ function setupFactoryFinder(example, local, openCase) {
   typing.setAttribute("aria-label", "Factory finder is preparing a response");
   typing.append(element("span"), element("span"), element("span"));
   const greeting = new Audio("./welcome.mp3");
-  const seenKey = "factory-desk.chat.v1";
   const opening = "I like this piece. Can you find a factory in China that can make it for me?";
   const prompts = [
     ["quantity", "How many pieces do you need?", "e.g. 100"],
@@ -485,12 +484,11 @@ function setupFactoryFinder(example, local, openCase) {
   function close() {
     stopClock();
     greeting.pause();
-    try { localStorage.setItem(seenKey,"seen"); } catch {}
     dialog.close();
     $("open-tour").focus();
   }
   function open() {
-    dialog.showModal();
+    if (!dialog.open) dialog.showModal();
     $("tour-welcome").focus();
     if (!mode || mode === "example") startExample();
     else {
@@ -505,11 +503,10 @@ function setupFactoryFinder(example, local, openCase) {
   }
   $("open-tour").disabled = false;
   $("open-tour").onclick = open;
-  $("tour-skip").onclick = close;
+  $("tour-skip").onclick = (event) => { event.preventDefault(); close(); };
   dialog.oncancel = (event) => { event.preventDefault(); close(); };
   document.addEventListener("visibilitychange", () => { if (mode === "example") schedule(); });
   reduced.addEventListener("change", () => { if (reduced.matches && mode === "example") { paused = true; exampleControls(); schedule(); } });
-  let seen = false;
-  try { seen = localStorage.getItem(seenKey) === "seen"; } catch {}
-  if (!seen) open();
+  window.addEventListener("pageshow", (event) => { if (event.persisted && !dialog.open) open(); });
+  if (dialog.open) open();
 }

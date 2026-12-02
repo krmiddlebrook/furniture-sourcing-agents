@@ -629,6 +629,7 @@ form.onsubmit = async (event) => {
 };
 
 async function start() {
+  $("tour-dialog").showModal();
   const demo = await fetch("./demo.json");
   if (!demo.ok) throw Error("The bundled case could not be loaded.");
   if (location.hostname === "127.0.0.1") {
@@ -659,6 +660,7 @@ async function start() {
   });
 }
 start().catch((e) => {
-  $("loading").textContent =
-    e.message + " Reload the page or open it through studio.py.";
+  const message = e.message + " Reload the page or open it through studio.py.";
+  $("loading").textContent = message;
+  $("chat-log").textContent = message;
 });
