@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#173e32" />
     <title>Factory Finder · Furniture sourcing</title>
-    <link rel="stylesheet" href="./desk.css?v=6ab9fc2dbe1e" />
+    <link rel="stylesheet" href="./desk.css?v=f01a8b7f3a7a" />
     <script defer src="./tour.js?v=d53d9c1912dd"></script>
-    <script defer src="./desk.js?v=7a5f99a7f30f"></script>
+    <script defer src="./desk.js?v=1690f1a8165a"></script>
   </head>
   <body>
     <header>
@@ -16,8 +16,8 @@
           ><span class="mark" aria-hidden="true">F</span> Factory Desk</a
         >
         <nav>
-          <a href="https://github.com/krmiddlebrook/furniture-sourcing-agents"
-            >GitHub ↗</a
+          <a href="https://github.com/krmiddlebrook/furniture-sourcing-agents/blob/main/evals/README.md"
+            >Agent evals ↗</a
           ><button class="tour-link" id="open-tour" disabled>Factory finder</button
           ><button class="light" id="adapt" disabled>Adapt this brief</button>
         </nav>
@@ -26,6 +26,25 @@
     <main class="wrap">
       <p id="loading" role="status">Opening the sourcing case…</p>
       <div id="workspace" hidden>
+        <section class="agent-overview" aria-labelledby="agent-title">
+          <p class="context">Built by Kai Khalil-Middlebrook</p>
+          <h1 id="agent-title">The agents behind Factory Finder</h1>
+          <p>One local agent coordinates eight specialists. They look for factories in China that can make the buyer’s furniture, screen out middlemen, and check whether the full order fits the buyer’s budget once freight and duties are included. Each usable quote includes an arrival date.</p>
+          <div class="actions">
+            <button type="button" id="open-setup" class="primary">Run the agents locally</button>
+            <a href="https://github.com/krmiddlebrook/furniture-sourcing-agents">Explore the source code ↗</a>
+          </div>
+          <details class="agent-workflow">
+            <summary>How the agents checked the side-table order</summary>
+            <ol>
+              <li><strong>Find direct factories.</strong> The image reader and scout identify candidates. The page reader and assessor check product, production, and location claims. Two suppliers qualified as leads. Foshan E-Reaching described itself as a procurement partner and was excluded. <a href="https://github.com/krmiddlebrook/furniture-sourcing-agents/blob/main/example-output/sourcing/report.md">Read the cited evidence ↗</a></li>
+              <li><strong>Resolve gaps before outreach.</strong> The researcher looks for similar orders. JL&amp;C listed solid oak, but evidence of the requested lacquer was still missing. The writer asks for a past order with that finish in the English and Chinese quote request. <a href="https://github.com/krmiddlebrook/furniture-sourcing-agents/blob/main/example-output/sourcing/rfqs/jlc.txt">Inspect the draft ↗</a></li>
+              <li><strong>Compare what will arrive and for how much.</strong> The reply reader extracts the supplier’s clauses. The analyst adds freight, duties, and fees and flags missing terms. <a href="https://github.com/krmiddlebrook/furniture-sourcing-agents/blob/main/example-output/comparison/report.md">Inspect the simulated quotes ↗</a></li>
+            </ol>
+            <p>Each specialist has at most three tools. Local evals replay fixed supplier records to check factory selection, intermediary rejection, cited evidence, and incomplete quotes.</p>
+            <div class="actions"><a href="https://github.com/krmiddlebrook/furniture-sourcing-agents/blob/main/sourcing/flow.py">Read the workflow code ↗</a><a href="https://github.com/krmiddlebrook/furniture-sourcing-agents/blob/main/evals/README.md">Inspect the evals ↗</a></div>
+          </details>
+        </section>
         <section class="brief">
           <figure>
             <img id="reference" alt="Buyer’s furniture reference" />
@@ -33,7 +52,7 @@
           </figure>
           <div class="summary">
             <p class="context" id="case-label"></p>
-            <h1 id="title"></h1>
+            <h2 id="title"></h2>
             <p id="specs"></p>
             <dl class="numbers">
               <div>
@@ -77,6 +96,16 @@
         <form id="chat-answer" hidden><label id="chat-label" for="chat-input"></label><div><input id="chat-input" required autocomplete="off"><button class="primary">Send</button></div></form>
         <div id="chat-actions" class="actions"></div>
       </div>
+    </dialog>
+    <dialog id="agent-setup" aria-labelledby="setup-title">
+      <form method="dialog" class="modalhead"><h2 id="setup-title">Run the sourcing agents locally</h2><button aria-label="Close local setup">Close</button></form>
+      <p>Paste this prompt into a coding agent with terminal access. It runs the side-table brief on your machine and shows you the shortlist, bilingual drafts, and quote comparison.</p>
+      <label for="setup-prompt">Setup prompt</label>
+      <textarea id="setup-prompt" rows="5" readonly>Set up https://github.com/krmiddlebrook/furniture-sourcing-agents on my computer. Use an existing checkout or clone it into a new directory. Follow the README’s “Set up with a coding agent” instructions. Run python3 ci.py, then use Python 3.10+ and Ollama with qwen3.5:4b to run the agents on examples/brief.json and compare examples/replies.json. Use fresh output directories. Start the local Factory Desk and give me its URL. Show me which suppliers qualified or were rejected and why, the bilingual quote requests, the simulated delivered prices and arrival dates, and the eval results.</textarea>
+      <div class="actions"><button id="copy-setup" type="button" class="primary">Copy setup prompt</button>
+        <a href="https://github.com/krmiddlebrook/furniture-sourcing-agents#run-it-locally">Manual setup ↗</a></div>
+      <p id="setup-status" role="status"></p>
+      <p class="hint">To check reliability first, run <code>python3 ci.py</code> from the checkout. The tests and recorded evals run offline without a model download. Running the agents on a new brief uses Ollama.</p>
     </dialog>
     <dialog id="rfq">
       <form method="dialog" class="modalhead">

@@ -2,6 +2,21 @@
 
 const $ = (id) => document.getElementById(id);
 const form = $("brief-form");
+$("open-setup").onclick = () => {
+  $("setup-status").textContent = "";
+  $("agent-setup").showModal();
+};
+$("copy-setup").onclick = async () => {
+  const prompt = $("setup-prompt");
+  try {
+    await navigator.clipboard.writeText(prompt.value);
+    $("setup-status").textContent = "Copied. Paste the prompt into your coding agent.";
+  } catch {
+    prompt.focus();
+    prompt.select();
+    $("setup-status").textContent = "The prompt is selected. Use your device’s Copy command.";
+  }
+};
 let current,
   local = false,
   activeDraft,

@@ -114,6 +114,23 @@ nav {
 .light:hover {
   background: #315848;
 }
+.agent-overview {
+  padding: clamp(1.25rem, 3vw, 2rem) 0 1.2rem;
+  border-bottom: 1px solid var(--line);
+}
+.agent-overview .context { font-size: .85rem; }
+.agent-overview h1 {
+  margin: .25rem 0;
+  font: 500 clamp(2rem, 4vw, 3rem)/1.08 var(--serif);
+  letter-spacing: -.035em;
+}
+.agent-overview > p:not(.context), .agent-workflow { max-width: 78ch; }
+.agent-overview > p:not(.context) { margin: .55rem 0; }
+.agent-workflow { margin-top: .8rem; }
+.agent-workflow ol { margin: .65rem 0; padding-left: 1.4rem; }
+.agent-workflow li + li { margin-top: .65rem; }
+#agent-setup textarea { width: 100%; min-height: 7rem; }
+#setup-status:empty { display: none; }
 .brief {
   display: grid;
   grid-template-columns: 36% 1fr;
@@ -151,13 +168,13 @@ figcaption {
   font-weight: 650;
   margin: 0;
 }
-.summary h1,
+.summary #title,
 h2,
 h3 {
   font-family: var(--serif);
   font-weight: 500;
 }
-.summary h1 {
+.summary #title {
   font-size: clamp(2.3rem, 5vw, 4.25rem);
   line-height: 1.03;
   margin: 0.4rem 0 0.7rem;
@@ -405,7 +422,7 @@ code {
   .brief img {
     height: 150px;
   }
-  .summary h1 {
+  .summary #title {
     font-size: 2.4rem;
   }
   .numbers {
