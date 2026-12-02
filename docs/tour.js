@@ -98,13 +98,51 @@ function setupFactoryFinder(example, local, openCase) {
     scroll();
     return item;
   }
+  function arrivalDate(quote, locale) {
+    return new Intl.DateTimeFormat(locale, {dateStyle: "long", timeZone: "UTC"})
+      .format(new Date(quote.arrival_date + "T00:00:00Z"));
+  }
+  function supplierExchange(data, quote) {
+    const b = data.brief;
+    const name = data.matches.find(m => m.id === quote.id).name;
+    const t = quote.terms;
+    const amount = value => money(value, quote.currency);
+    const price = quote.incoterm === "DDP"
+      ? amount(Number(quote.landed_unit) * b.quantity) + " for the order (" + amount(quote.landed_unit) + " each), including freight, duties and fees."
+      : amount(t.unit_price) + " per table, plus " + amount(t.freight_total) + " freight, " +
+        amount(t.duty_total) + " duties and " + amount(t.other_total) + " in other fees for the order.";
+    const priceZh = quote.incoterm === "DDP"
+      ? "整单" + Number(quote.landed_unit) * b.quantity + "美元，每张" + t.ddp_unit + "美元，已含运费、关税及其他费用。"
+      : "每张" + t.unit_price + "美元，整单另收运费" + t.freight_total + "美元、关税" +
+        t.duty_total + "美元及其他费用" + t.other_total + "美元。";
+    function exchangeLine(speaker, english, chinese, translationFirst = false) {
+      const bubble = element("div", undefined, "supplier-exchange");
+      const zh = element("p", chinese);
+      zh.lang = "zh-Hans";
+      const en = element("p", english);
+      if (translationFirst) bubble.append(en, zh);
+      else bubble.append(zh, en);
+      return message(speaker, bubble);
+    }
+    return [
+      {show: () => {
+        tasks?.lastElementChild?.classList.remove("working");
+        return exchangeLine("Factory Finder → " + name + " · Simulated inquiry",
+          "For " + b.quantity + " oak side tables, what’s the total delivered to " + b.destination +
+          ", including freight and duties? What arrival date can you commit to?",
+          "这" + b.quantity + "张橡木边桌送到" + b.destination + "，含运费和关税的总价是多少？能保证哪天送达？");
+      }},
+      {show: () => exchangeLine(name + " → Factory Finder · Simulated reply",
+        price + " We can deliver on " + arrivalDate(quote, "en-US") + ".",
+        priceZh + "我们可以在" + arrivalDate(quote, "zh-CN") + "送达。", true)},
+    ];
+  }
   function presentDemoOffer(data, quote) {
     const b = data.brief;
     const maker = data.matches.find(m => m.id === quote.id);
     const unit = money(quote.landed_unit, quote.currency);
     const total = money(Number(quote.landed_unit) * b.quantity, quote.currency);
-    const arrival = new Intl.DateTimeFormat("en-US", {dateStyle: "long", timeZone: "UTC"})
-      .format(new Date(quote.arrival_date + "T00:00:00Z"));
+    const arrival = arrivalDate(quote, "en-US");
     const tables = b.quantity + " " + b.material + " " + b.item + (b.quantity === 1 ? "" : "s");
     const result = element("div", undefined, "chat-result chat-offer");
     const evidence = details("Offer details");
@@ -227,13 +265,12 @@ function setupFactoryFinder(example, local, openCase) {
     actions.replaceChildren(confirm, review, followUp);
     scroll();
   }
-  function deliver(data) {
+  function deliver(data, offer) {
     typing.remove();
     tasks?.lastElementChild?.classList.remove("working");
     phase(3);
     if (mode === "example") {
       clearControls();
-      const offer = data.comparison?.simulation && lowestQuote(eligibleQuotes(data).filter(r => r.status === "within target"));
       if (offer) { presentDemoOffer(data, offer); return; }
       message("Factory finder", "There’s no eligible quote within your delivered budget. Review the factory leads and outstanding terms before choosing a supplier.");
       actions.append(action("Open factory shortlist", () => { close(); openCase(data); }, "primary"), action("Replay example", startExample));
@@ -319,6 +356,7 @@ function setupFactoryFinder(example, local, openCase) {
     $("finder-mode").textContent = "Example conversation · recorded run";
     phase(0);
     const b = example.brief;
+    const offer = example.comparison?.simulation && lowestQuote(eligibleQuotes(example).filter(r => r.status === "within target"));
     const stagesInRun = example.source_stages.filter(name => stages[name] && name !== "router");
     timeline = [
       {show: () => message("Factory finder", "Welcome. What would you like to source?")},
@@ -331,12 +369,13 @@ function setupFactoryFinder(example, local, openCase) {
       buyerReply(b.material + ", " + b.finish + "."),
       {show: () => message("Factory finder", "And the size, destination and delivered budget?")},
       buyerReply(b.dimensions + ". " + b.destination + ". Up to " + money(b.target_landed_cost, b.currency) + " per table."),
-      {show: () => { phase(2); return message("Factory finder", "I’ll check who makes these directly and what still needs confirmation."); }},
+      {show: () => { phase(2); return message("Factory finder", "I’ll find a direct manufacturer and ask in Chinese what it would cost to deliver your tables and when they could arrive."); }},
       ...stagesInRun.map((name, index) => ({show: () => {
         if (index === 0) stageList();
         return stage(name);
       }})),
-      {show: () => deliver(example)},
+      ...(offer ? supplierExchange(example, offer) : []),
+      {show: () => deliver(example, offer)},
     ];
     frame = 0;
     advance();

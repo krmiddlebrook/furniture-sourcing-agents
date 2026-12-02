@@ -535,6 +535,8 @@ body:has(#tour-dialog[open]) > :is(header, main) { display: none; }
 .chat-line > small { display: block; margin-bottom: .18rem; color: var(--muted); font-weight: 650; font-size: .75rem; }
 .chat-line > :last-child { border-radius: .75rem .75rem .75rem .15rem; padding: .65rem .85rem; background: white; border: 1px solid var(--line); margin: 0; }
 .chat-line p { margin: 0; }
+.supplier-exchange p + p { margin-top: .45rem; border-top: 1px solid var(--line); padding-top: .45rem; }
+.supplier-exchange [lang="zh-Hans"] { color: var(--muted); }
 .chat-line.buyer { margin-left: auto; }
 .chat-line.buyer > small { text-align: right; }
 .chat-line.buyer > :last-child { background: var(--green); color: white; border-color: var(--green); border-radius: .75rem .75rem .15rem .75rem; }
