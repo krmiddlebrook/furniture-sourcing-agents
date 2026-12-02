@@ -57,6 +57,8 @@ function setupFactoryFinder(example, local, openCase) {
     writer: "Preparing English and Chinese quote requests",
   };
   let mode, brief, reference, filename, question, timeline, frame, timer, paused, tasks;
+  let remainingMs = 0;
+  let clockStarted = null;
   let web = false;
   let version = 0;
 
@@ -72,6 +74,7 @@ function setupFactoryFinder(example, local, openCase) {
     row.append(element("small", who), typeof content === "string" ? element("p", content) : content);
     log.append(row);
     scroll();
+    return row;
   }
   function attachment(src, name) {
     const box = element("figure", undefined, "chat-photo");
@@ -80,7 +83,7 @@ function setupFactoryFinder(example, local, openCase) {
     image.src = src;
     image.onload = scroll;
     box.append(image, element("figcaption", name));
-    message("Buyer", box);
+    return message("Buyer", box);
   }
   function stageList() {
     tasks = element("ol", undefined, "finder-tasks");
@@ -89,11 +92,13 @@ function setupFactoryFinder(example, local, openCase) {
   function stage(name) {
     if (!stages[name]) return;
     if (tasks.lastElementChild) tasks.lastElementChild.classList.remove("working");
-    tasks.append(element("li", stages[name], "working"));
+    const item = element("li", stages[name], "working");
+    tasks.append(item);
     scroll();
+    return item;
   }
   function deliver(data) {
-    tasks.lastElementChild?.classList.remove("working");
+    tasks?.lastElementChild?.classList.remove("working");
     phase(3);
     const leads = data.matches.filter(m => m.status === "manufacturer lead");
     const result = element("div", undefined, "chat-result");
@@ -120,53 +125,67 @@ function setupFactoryFinder(example, local, openCase) {
   }
   function exampleControls() {
     if (frame === timeline.length) return;
-    const reply = {
-      0: "Attach example photo",
-      2: "Reply · " + example.brief.quantity + " tables",
-      3: "Reply · material and finish",
-      4: "Reply · size and budget",
-    }[frame];
+    const reply = timeline[frame].reply;
     actions.replaceChildren(action(reply || "Next message", advance, reply ? "primary" : undefined),
       action("Use example photo for my brief", () => personal(example.reference, example.brief.reference)));
     pause.hidden = false;
     pause.textContent = paused ? "Play example" : "Pause example";
   }
-  function schedule() {
+  function stopClock() {
     clearTimeout(timer);
-    if (!paused && !document.hidden && dialog.open && frame < timeline.length) timer = setTimeout(advance, 1600);
+    if (clockStarted !== null) remainingMs = Math.max(0, remainingMs - (performance.now() - clockStarted));
+    clockStarted = null;
+  }
+  function schedule() {
+    stopClock();
+    if (paused || document.hidden || !dialog.open || frame >= timeline.length) return;
+    clockStarted = performance.now();
+    timer = setTimeout(advance, remainingMs);
   }
   function advance() {
-    clearTimeout(timer);
+    stopClock();
     if (mode !== "example" || frame >= timeline.length) return;
-    timeline[frame++]();
+    const visible = timeline[frame++].show();
+    if (frame === timeline.length) return; // The result stays until the buyer chooses an action.
+    // Budget for the content just revealed, including its speaker or photo caption.
+    // 200 wpm is deliberately below the 238 wpm adult English non-fiction average.
+    const words = visible.innerText.match(/[\p{L}\p{N}]+(?:[’'-][\p{L}\p{N}]+)*/gu) || [];
+    remainingMs = Math.max(3000, words.length * 300 + 1000);
     exampleControls();
     schedule();
   }
   function startExample() {
     version++;
+    stopClock();
     clearControls();
     mode = "example";
     paused = reduced.matches;
     log.replaceChildren();
+    tasks = null;
     $("finder-mode").textContent = "Example conversation · recorded run";
     $("chat-upload-label").hidden = false;
     phase(0);
-    message("Buyer", opening);
-    message("Factory finder", "Welcome. Share a photo and I’ll look for makers with evidence they can build it.");
     const b = example.brief;
+    const stagesInRun = example.source_stages.filter(name => stages[name] && name !== "router");
     timeline = [
-      () => attachment(example.reference, "Reference · oak side table"),
-      () => { phase(1); message("Factory finder", "How many pieces do you need?"); },
-      () => { message("Buyer", b.quantity + " tables."); message("Factory finder", "What material and finish?"); },
-      () => { message("Buyer", b.material + ", " + b.finish + "."); message("Factory finder", "And the size, destination and delivered budget?"); },
-      () => message("Buyer", b.dimensions + ". " + b.destination + ". Up to " + money(b.target_landed_cost, b.currency) + " per table."),
-      () => { phase(2); message("Factory finder", "I’ll check who makes these directly and what still needs confirmation."); stageList(); },
-      ...example.source_stages.filter(name => stages[name] && name !== "router").map(name => () => stage(name)),
-      () => deliver(example),
+      {show: () => message("Buyer", opening)},
+      {show: () => message("Factory finder", "Welcome. Share a photo and I’ll look for makers with evidence they can build it.")},
+      {reply: "Attach example photo", show: () => attachment(example.reference, "Reference · oak side table")},
+      {show: () => { phase(1); return message("Factory finder", "How many pieces do you need?"); }},
+      {reply: "Reply · " + b.quantity + " tables", show: () => message("Buyer", b.quantity + " tables.")},
+      {show: () => message("Factory finder", "What material and finish?")},
+      {reply: "Reply · material and finish", show: () => message("Buyer", b.material + ", " + b.finish + ".")},
+      {show: () => message("Factory finder", "And the size, destination and delivered budget?")},
+      {reply: "Reply · size and budget", show: () => message("Buyer", b.dimensions + ". " + b.destination + ". Up to " + money(b.target_landed_cost, b.currency) + " per table.")},
+      {show: () => { phase(2); return message("Factory finder", "I’ll check who makes these directly and what still needs confirmation."); }},
+      ...stagesInRun.map((name, index) => ({show: () => {
+        if (index === 0) stageList();
+        return stage(name);
+      }})),
+      {show: () => deliver(example)},
     ];
     frame = 0;
-    exampleControls();
-    schedule();
+    advance();
   }
   function personal(src, name) {
     version++;
@@ -271,7 +290,7 @@ function setupFactoryFinder(example, local, openCase) {
     drawBrief();
   };
   input.oninput = () => input.setCustomValidity("");
-  upload.onclick = () => { if (mode === "example") { paused = true; clearTimeout(timer); exampleControls(); } };
+  upload.onclick = () => { if (mode === "example") { paused = true; stopClock(); exampleControls(); } };
   upload.onchange = async () => {
     const file = upload.files[0];
     if (!file) return;
@@ -295,7 +314,7 @@ function setupFactoryFinder(example, local, openCase) {
   greeting.onplay = () => { sound.textContent = "Silence welcome"; };
   greeting.onpause = greeting.onended = () => { sound.textContent = "Hear welcome"; };
   function close() {
-    clearTimeout(timer);
+    stopClock();
     greeting.pause();
     try { localStorage.setItem(seenKey,"seen"); } catch {}
     dialog.close();
