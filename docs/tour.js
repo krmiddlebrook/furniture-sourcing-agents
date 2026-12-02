@@ -33,7 +33,7 @@ async function runFinder(payload, onStage) {
 function setupFactoryFinder(example, local, openCase) {
   const dialog = $("tour-dialog"), log = $("chat-log"), actions = $("chat-actions");
   const answer = $("chat-answer"), input = $("chat-input"), upload = $("chat-upload");
-  const pause = $("chat-pause"), sound = $("tour-sound");
+  const pause = $("chat-pause");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const typing = element("div", undefined, "finder-typing");
   typing.setAttribute("role", "img");
@@ -482,9 +482,6 @@ function setupFactoryFinder(example, local, openCase) {
     greeting.currentTime = 0;
     greeting.play().catch(() => {});
   }
-  sound.onclick = () => { if (greeting.paused) welcome(); else greeting.pause(); };
-  greeting.onplay = () => { sound.textContent = "Silence welcome"; };
-  greeting.onpause = greeting.onended = () => { sound.textContent = "Hear welcome"; };
   function close() {
     stopClock();
     greeting.pause();

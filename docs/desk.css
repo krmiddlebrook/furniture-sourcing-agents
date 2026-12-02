@@ -654,12 +654,10 @@ body:has(#tour-dialog[open]) { overflow: hidden; }
 #chat-upload-label { position: relative; display: inline-block; margin-top: .45rem; text-decoration: underline; color: var(--green); cursor: pointer; }
 #chat-upload-label input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; padding: 0; }
 #chat-upload-label:focus-within { outline: 2px solid var(--green); }
-#chat-answer > div, .chat-tools { display: flex; gap: .5rem; }
+#chat-answer > div { display: flex; gap: .5rem; }
 #chat-answer > div { margin: .3rem 0 .45rem; }
 #chat-answer input { min-width: 0; }
-.chat-tools { margin-top: .4rem; justify-content: space-between; }
-.chat-tools button { border: 0; padding: .2rem 0; text-decoration: underline; color: var(--muted); font-size: .78rem; }
-#tour-sound { margin-left: auto; }
+#chat-pause { display: block; margin-top: .4rem; border: 0; padding: .2rem 0; text-decoration: underline; color: var(--muted); font-size: .78rem; }
 #chat-error { margin: 0; font-size: .86rem; }
 .chat-line { animation: chat-arrive .22s ease-out; }
 @keyframes chat-arrive { from { opacity: .45; transform: translateY(5px); } }
