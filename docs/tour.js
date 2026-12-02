@@ -288,7 +288,6 @@ function setupFactoryFinder(example, local, openCase) {
       typing.classList.toggle("paused", paused);
       if (!typing.isConnected) log.append(typing);
     }
-    actions.append(action("Use example photo for my brief", () => personal(example.reference, example.brief.reference)));
     if (keepFocus) control.focus({preventScroll: true});
     pause.hidden = Boolean(next.reply);
     pause.textContent = paused ? "Play example" : "Pause example";
