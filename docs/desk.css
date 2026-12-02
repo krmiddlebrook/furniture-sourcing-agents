@@ -558,7 +558,6 @@ body:has(#tour-dialog[open]) > :is(header, main) { display: none; }
 }
 .finder-typing span:nth-child(2) { animation-delay: .15s; }
 .finder-typing span:nth-child(3) { animation-delay: .3s; }
-.finder-typing.paused span { animation-play-state: paused; }
 @keyframes typing-dot {
   0%, 60%, 100% { transform: translateY(0); opacity: .55; }
   30% { transform: translateY(-.22rem); opacity: 1; }
@@ -612,6 +611,7 @@ body:has(#tour-dialog[open]) > :is(header, main) { display: none; }
 .finder-tasks li::before { content: "•"; color: var(--green); margin-right: .5rem; }
 .finder-tasks .working { color: var(--green); font-weight: 700; }
 .finder-footer { flex: none; border-top: 1px solid var(--line); padding: .75rem 1.2rem max(.65rem, env(safe-area-inset-bottom)); max-height: 47%; overflow: auto; }
+.finder-footer:has(#chat-answer[hidden]):has(#chat-actions:empty) { display: none; }
 #chat-actions { margin: 0; gap: .4rem; }
 #chat-actions button, .finder-footer button { font-size: .86rem; }
 /* Keep the action beside the question even on a tall phone screen. */
@@ -660,8 +660,6 @@ body:has(#tour-dialog[open]) > :is(header, main) { display: none; }
 #chat-answer > div { display: flex; gap: .5rem; }
 #chat-answer > div { margin: .3rem 0 .45rem; }
 #chat-answer input { min-width: 0; }
-#chat-pause { display: block; margin-top: .4rem; border: 0; padding: .2rem 0; text-decoration: underline; color: var(--muted); font-size: .78rem; }
-#chat-error { margin: 0; font-size: .86rem; }
 .chat-line { animation: chat-arrive .22s ease-out; }
 @keyframes chat-arrive { from { opacity: .45; transform: translateY(5px); } }
 .finder-web { display: flex; align-items: center; gap: .4rem; width: 100%; }

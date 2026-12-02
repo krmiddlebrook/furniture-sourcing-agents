@@ -33,8 +33,6 @@ async function runFinder(payload, onStage) {
 function setupFactoryFinder(example, local, openCase) {
   const dialog = $("tour-dialog"), log = $("chat-log"), actions = $("chat-actions");
   const answer = $("chat-answer"), input = $("chat-input"), upload = $("chat-upload");
-  const pause = $("chat-pause");
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const typing = element("div", undefined, "finder-typing");
   typing.setAttribute("role", "img");
   typing.setAttribute("aria-label", "Factory finder is preparing a response");
@@ -59,7 +57,7 @@ function setupFactoryFinder(example, local, openCase) {
     researcher: "Researching open questions about production",
     writer: "Preparing English and Chinese quote requests",
   };
-  let mode, brief, reference, filename, question, timeline, frame, timer, paused, tasks;
+  let mode, brief, reference, filename, question, timeline, frame, timer, tasks;
   let remainingMs = 0;
   let clockStarted = null;
   let web = false;
@@ -233,7 +231,6 @@ function setupFactoryFinder(example, local, openCase) {
     typing.remove();
     tasks?.lastElementChild?.classList.remove("working");
     phase(3);
-    pause.hidden = true;
     if (mode === "example") {
       clearControls();
       const offer = data.comparison?.simulation && lowestQuote(eligibleQuotes(data).filter(r => r.status === "within target"));
@@ -259,10 +256,7 @@ function setupFactoryFinder(example, local, openCase) {
     clearTimeout(timer);
     typing.remove();
     actions.replaceChildren();
-    $("chat-error").textContent = "";
     answer.hidden = true;
-    pause.hidden = true;
-    $("chat-upload-label").hidden = true;
   }
   function exampleControls() {
     if (frame === timeline.length) return;
@@ -270,11 +264,11 @@ function setupFactoryFinder(example, local, openCase) {
     const previousReply = log.querySelector(".chat-reply");
     const keepFocus = actions.contains(document.activeElement) || previousReply === document.activeElement;
     previousReply?.remove();
-    const control = next.reply ? action("", () => {
-      if (mode === "example" && timeline[frame] === next) advance();
-    }, "primary chat-reply") : action("Next message", advance);
     actions.replaceChildren();
     if (next.reply) {
+      const control = action("", () => {
+        if (mode === "example" && timeline[frame] === next) advance();
+      }, "primary chat-reply");
       typing.remove();
       const send = element("strong", next.intro ? "Send reply to start" : "Send reply", "send-cue");
       const arrow = element("span", "↑");
@@ -283,14 +277,10 @@ function setupFactoryFinder(example, local, openCase) {
       control.append(element("small", "Your suggested reply"), element("span", next.reply, "reply-text"), send);
       if (next.intro) control.classList.add("first-reply");
       log.append(control);
+      if (keepFocus) control.focus({preventScroll: true});
     } else {
-      actions.append(control);
-      typing.classList.toggle("paused", paused);
       if (!typing.isConnected) log.append(typing);
     }
-    if (keepFocus) control.focus({preventScroll: true});
-    pause.hidden = Boolean(next.reply);
-    pause.textContent = paused ? "Play example" : "Pause example";
     scroll();
   }
   function stopClock() {
@@ -300,7 +290,7 @@ function setupFactoryFinder(example, local, openCase) {
   }
   function schedule() {
     stopClock();
-    if (paused || document.hidden || !dialog.open || frame >= timeline.length || timeline[frame].reply) return;
+    if (document.hidden || !dialog.open || frame >= timeline.length || timeline[frame].reply) return;
     clockStarted = performance.now();
     timer = setTimeout(advance, remainingMs);
   }
@@ -324,11 +314,9 @@ function setupFactoryFinder(example, local, openCase) {
     stopClock();
     clearControls();
     mode = "example";
-    paused = reduced.matches;
     log.replaceChildren();
     tasks = null;
     $("finder-mode").textContent = "Example conversation · recorded run";
-    $("chat-upload-label").hidden = false;
     phase(0);
     const b = example.brief;
     const stagesInRun = example.source_stages.filter(name => stages[name] && name !== "router");
@@ -392,7 +380,6 @@ function setupFactoryFinder(example, local, openCase) {
     input.placeholder = hint;
     answer.hidden = false;
     if (question) actions.append(action("Previous answer", () => { question--; drawBrief(); }));
-    else $("chat-upload-label").hidden = false;
     input.focus({preventScroll: true});
     scroll();
   }
@@ -420,10 +407,10 @@ function setupFactoryFinder(example, local, openCase) {
   }
   async function research() {
     mode = "running";
+    $("chat-upload-label").hidden = true;
     clearControls();
     phase(2);
     stageList();
-    typing.classList.remove("paused");
     log.append(typing);
     scroll();
     try {
@@ -440,6 +427,8 @@ function setupFactoryFinder(example, local, openCase) {
       message("Factory finder", error.message);
       mode = "retry";
       actions.replaceChildren(action("Retry research", research, "primary"), action("Edit answers", () => { question = 0; drawBrief(); }));
+    } finally {
+      $("chat-upload-label").hidden = false;
     }
   }
   answer.onsubmit = (event) => {
@@ -460,7 +449,7 @@ function setupFactoryFinder(example, local, openCase) {
     drawBrief();
   };
   input.oninput = () => input.setCustomValidity("");
-  upload.onclick = () => { if (mode === "example") { paused = true; stopClock(); exampleControls(); } };
+  $("chat-upload-label").hidden = false;
   upload.onchange = async () => {
     const file = upload.files[0];
     if (!file) return;
@@ -471,11 +460,14 @@ function setupFactoryFinder(example, local, openCase) {
       const image = new Image();
       image.src = data;
       await image.decode();
-      if (ticket === version && dialog.open) personal(data, file.name);
-    } catch { $("chat-error").textContent = "Choose a readable PNG or JPEG under 12 MiB."; }
+      if (ticket === version && !dialog.open && mode !== "running") {
+        dialog.showModal();
+        personal(data, file.name);
+        input.focus();
+      }
+    } catch { $("notice").textContent = "Choose a readable PNG or JPEG under 12 MiB."; }
     upload.value = "";
   };
-  pause.onclick = () => { paused = !paused; exampleControls(); schedule(); };
   function welcome() {
     greeting.currentTime = 0;
     greeting.play().catch(() => {});
@@ -505,7 +497,6 @@ function setupFactoryFinder(example, local, openCase) {
   $("tour-skip").onclick = (event) => { event.preventDefault(); close(); };
   dialog.oncancel = (event) => { event.preventDefault(); close(); };
   document.addEventListener("visibilitychange", () => { if (mode === "example") schedule(); });
-  reduced.addEventListener("change", () => { if (reduced.matches && mode === "example") { paused = true; exampleControls(); schedule(); } });
   window.addEventListener("pageshow", (event) => { if (event.persisted && !dialog.open) open(); });
   if (dialog.open) open();
 }
