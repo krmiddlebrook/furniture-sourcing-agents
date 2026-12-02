@@ -268,8 +268,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(403, b"{}")
         if self.path == "/api/local":
             return self.respond(200, b'{"local":true}')
-        if self.path in ASSETS:
-            name, mime = ASSETS[self.path]
+        asset_path = self.path.partition("?")[0]
+        if asset_path in ASSETS:
+            name, mime = ASSETS[asset_path]
             return self.respond(200, (SITE / name).read_bytes(), mime)
         if re.fullmatch(r"/api/cases/[a-f0-9]{32}", self.path):
             key = self.path.rsplit("/", 1)[1]

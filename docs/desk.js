@@ -629,7 +629,11 @@ form.onsubmit = async (event) => {
 };
 
 async function start() {
-  $("tour-dialog").showModal();
+  const finder = $("tour-dialog");
+  if (finder.open) {
+    finder.close();
+    finder.showModal();
+  }
   const demo = await fetch("./demo.json");
   if (!demo.ok) throw Error("The bundled case could not be loaded.");
   if (location.hostname === "127.0.0.1") {

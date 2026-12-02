@@ -480,28 +480,27 @@ td details p {
 .finish-form button { justify-self: start; }
 .finish-form textarea { min-height: 3.5rem; }
 
-/* The first visit opens the buyer's guide alongside the case. */
+/* The conversation occupies the landing page until the buyer opens the desk. */
 .tour-link { color: inherit; border: 0; padding-inline: .25rem; }
 .tour-link:hover { background: #315848; }
 body:has(#tour-dialog[open]) { overflow: hidden; }
+body:has(#tour-dialog[open]) > :is(header, main) { display: none; }
 #tour-dialog {
   position: fixed;
-  inset: 0 0 0 auto;
+  inset: 0;
   margin: 0;
-  width: min(31rem, 100vw);
+  width: 100%;
   max-width: 100vw;
-  height: 100%;
+  height: 100dvh;
   max-height: 100%;
   border: 0;
-  border-left: 1px solid var(--line);
   border-radius: 0;
   padding: 0;
-  overflow-y: auto;
+  overflow: hidden;
   overscroll-behavior: contain;
-  box-shadow: -12px 0 60px #142e2024;
 }
 #tour-dialog[open] { animation: tour-in 380ms cubic-bezier(.2,.78,.2,1) both; }
-#tour-dialog::backdrop { background: #16292065; }
+#tour-dialog::backdrop { background: var(--paper); }
 @keyframes tour-in {
   from { transform: translateX(100%); }
   to { transform: translateX(0); }
@@ -520,7 +519,6 @@ body:has(#tour-dialog[open]) { overflow: hidden; }
 #tour-skip { color: inherit; border-color: #91a597; }
 #tour-skip:hover { background: #315848; }
 #tour-dialog[open] { display: flex; flex-direction: column; }
-#tour-dialog { width: min(34rem, 100vw); height: 100dvh; overflow: hidden; }
 .tour-head { flex: none; padding: 1.15rem 1.45rem; }
 #tour-welcome { font-size: clamp(2rem, 6vw, 2.85rem); }
 #finder-mode { margin: 0 0 .25rem; color: #dce6d9; font-size: .8rem; }
@@ -528,6 +526,11 @@ body:has(#tour-dialog[open]) { overflow: hidden; }
 .finder-steps li { flex: 1; font-size: .78rem; color: var(--muted); border-bottom: 2px solid transparent; padding-bottom: .25rem; }
 .finder-steps li[aria-current] { color: var(--green); font-weight: 700; border-color: var(--green); }
 #chat-log { min-height: 0; flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: .8rem 1.25rem; }
+@media (min-width: 48rem) {
+  #tour-dialog > :is(.tour-head, .finder-steps, #chat-log, .finder-footer) {
+    padding-inline: max(1.25rem, calc((100% - 44rem) / 2));
+  }
+}
 .chat-line { width: fit-content; max-width: 88%; margin: .25rem 0 .8rem; }
 .chat-line > small { display: block; margin-bottom: .18rem; color: var(--muted); font-weight: 650; font-size: .75rem; }
 .chat-line > :last-child { border-radius: .75rem .75rem .75rem .15rem; padding: .65rem .85rem; background: white; border: 1px solid var(--line); margin: 0; }

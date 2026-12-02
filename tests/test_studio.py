@@ -1,5 +1,6 @@
 import base64
 import json
+from hashlib import sha256
 from io import BytesIO
 from shutil import copytree
 import tempfile
@@ -11,6 +12,13 @@ import studio
 
 
 class StudioTests(unittest.TestCase):
+    def test_landing_assets_change_url_when_their_contents_change(self):
+        html = (studio.SITE / "index.html").read_text()
+        for name in ("desk.js", "tour.js", "desk.css"):
+            digest = sha256((studio.SITE / name).read_bytes()).hexdigest()[:12]
+            with self.subTest(asset=name):
+                self.assertIn(f'"./{name}?v={digest}"', html)
+
     def test_public_example_matches_the_reviewed_case_and_quotes(self):
         example = studio.ROOT / "example-output"
         expected = studio.view(

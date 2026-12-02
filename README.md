@@ -1,6 +1,6 @@
 # Furniture Sourcing Agents
 
-**[Open Factory Desk, the interactive demo →](https://krmiddlebrook.github.io/furniture-sourcing-agents/)**
+**[Open the Factory Finder demo →](https://krmiddlebrook.github.io/furniture-sourcing-agents/?view=finder)**
 
 Every visit opens **Factory finder**, a short example conversation. Choose **Close** at any point to view the brief, factory shortlist, and quotes. Press **Send reply** to start, then send the example photo and each suggested answer to see which manufacturer can deliver the order, for how much, and when. Tap the maker, price, or arrival date for its source. Choose **Review evidence** to inspect the full offer, **Ask a follow-up** for a question about the recorded terms, or **Yes, submit order** to confirm the simulated order. Choose **Use my photo** to build your own brief one answer at a time. On GitHub Pages you can download it for local use. In the local app, **Find manufacturers** runs the agents and shows their progress as they work. Open the side-table case, inspect the two factory leads, and download the bilingual RFQ. Under **Quote comparison**, pick a supplier and save your decision with the delivered price, arrival date and evidence. The public demo opens in a browser without an account, API key or model download.
 
